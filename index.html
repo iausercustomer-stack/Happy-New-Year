@@ -1,0 +1,3375 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight-gold">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027 — Vaani &amp; Krish</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js r128 + Post-Processing (Bloom & Color Grading) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+
+  <!-- Google Fonts: Playfair Display, Cormorant Garamond & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Poppins:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ============================================
+       Theme Variables
+       ============================================ */
+    :root,
+    [data-theme="midnight-gold"] {
+      --bg-top: #070b1e;
+      --bg-mid: #10193a;
+      --bg-bottom: #1b1636;
+      --accent: #f5c86b;
+      --accent-soft: #fde6a8;
+      --accent-deep: #c9922c;
+      --accent-glow: rgba(245, 200, 107, 0.35);
+      --accent-border: rgba(245, 200, 107, 0.28);
+      --card-bg: rgba(18, 25, 56, 0.56);
+      --card-hover: rgba(26, 36, 78, 0.72);
+      --text-main: #fdf8ef;
+      --text-muted: rgba(245, 236, 218, 0.78);
+      --pill-bg: rgba(14, 20, 46, 0.65);
+      --firework-colors: #ffd97d,#f5c86b,#ff9f68,#fff3c4,#c9a0ff;
+      --lantern-glow: rgba(255, 190, 92, 0.55);
+      --particle-type: bokeh;
+    }
+
+    [data-theme="rose-quartz"] {
+      --bg-top: #260d1c;
+      --bg-mid: #43182e;
+      --bg-bottom: #2d1226;
+      --accent: #f4b6c2;
+      --accent-soft: #fde2e8;
+      --accent-deep: #d48394;
+      --accent-glow: rgba(244, 182, 194, 0.38);
+      --accent-border: rgba(244, 182, 194, 0.32);
+      --card-bg: rgba(58, 22, 40, 0.54);
+      --card-hover: rgba(78, 30, 54, 0.7);
+      --text-main: #fff5f7;
+      --text-muted: rgba(255, 229, 235, 0.8);
+      --pill-bg: rgba(45, 17, 32, 0.65);
+      --firework-colors: #f4b6c2,#ffd1dc,#ffefc1,#f8a5c2,#ffffff;
+      --lantern-glow: rgba(248, 165, 194, 0.55);
+      --particle-type: petals;
+    }
+
+    [data-theme="royal-peacock"] {
+      --bg-top: #041d21;
+      --bg-mid: #08333a;
+      --bg-bottom: #0d2638;
+      --accent: #e5c168;
+      --accent-soft: #f5e2a6;
+      --accent-deep: #b8923a;
+      --accent-glow: rgba(229, 193, 104, 0.35);
+      --accent-border: rgba(229, 193, 104, 0.3);
+      --card-bg: rgba(7, 41, 47, 0.56);
+      --card-hover: rgba(11, 56, 64, 0.72);
+      --text-main: #f4fbf9;
+      --text-muted: rgba(224, 244, 238, 0.8);
+      --pill-bg: rgba(5, 31, 36, 0.68);
+      --firework-colors: #e5c168,#5eead4,#fde68a,#38bdf8,#ffffff;
+      --lantern-glow: rgba(229, 193, 104, 0.52);
+      --particle-type: bokeh;
+    }
+
+    /* ============================================
+       Base & Typography
+       ============================================ */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.8s ease, color 0.5s ease;
+    }
+
+    .font-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .font-serif-elegant {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Subtle ambient radial glow overlay */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse at 18% 12%, var(--accent-glow) 0%, transparent 48%),
+        radial-gradient(ellipse at 85% 80%, var(--accent-glow) 0%, transparent 50%);
+      opacity: 0.45;
+      transition: background 0.8s ease;
+    }
+
+    /* Interactive full-screen canvas */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 25;
+      pointer-events: none;
+      filter: contrast(1.08) saturate(1.18) brightness(1.04);
+    }
+
+    /* Cinematic Color Grading & Soft Bloom Overlay (no 3D objects) */
+    #colorGradeOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 26;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 42%, rgba(255, 224, 150, 0.08) 0%, rgba(12, 16, 36, 0.08) 60%, rgba(4, 6, 18, 0.38) 100%);
+      mix-blend-mode: soft-light;
+    }
+
+    /* Content layer above canvas */
+    .content-layer {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* ============================================
+       Glassmorphism & Glowing Accents
+       ============================================ */
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--accent-border);
+      box-shadow:
+        0 18px 50px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.35s ease, box-shadow 0.35s ease, background 0.35s ease, border-color 0.35s ease;
+    }
+
+    .glass-card-hover:hover {
+      transform: translateY(-6px);
+      background: var(--card-hover);
+      border-color: var(--accent);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.42),
+        0 0 28px var(--accent-glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    .glow-text {
+      color: var(--accent-soft);
+      text-shadow: 0 0 26px var(--accent-glow), 0 0 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .accent-text {
+      color: var(--accent);
+    }
+
+    .muted-text {
+      color: var(--text-muted);
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, var(--accent-soft) 0%, var(--accent) 55%, var(--accent-deep) 100%);
+      color: #1b1408;
+      box-shadow: 0 10px 30px var(--accent-glow), 0 4px 12px rgba(0, 0, 0, 0.3);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 14px 38px var(--accent-glow), 0 6px 18px rgba(0, 0, 0, 0.35);
+      filter: brightness(1.06);
+    }
+
+    .primary-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .secondary-btn {
+      background: var(--pill-bg);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-soft);
+      backdrop-filter: blur(10px);
+      transition: all 0.25s ease;
+    }
+
+    .secondary-btn:hover {
+      border-color: var(--accent);
+      background: var(--card-hover);
+      box-shadow: 0 0 20px var(--accent-glow);
+      transform: translateY(-2px);
+    }
+
+    /* Theme switcher pill */
+    .theme-pill {
+      transition: all 0.25s ease;
+      border: 1px solid transparent;
+    }
+
+    .theme-pill.active {
+      background: var(--accent);
+      color: #1b1408;
+      font-weight: 600;
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    /* ============================================
+       Sparkle Divider
+       ============================================ */
+    .sparkle-line {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+
+    .twinkle {
+      animation: twinkleAnim 2.4s ease-in-out infinite;
+    }
+
+    @keyframes twinkleAnim {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.75; }
+      50% { transform: scale(1.25) rotate(12deg); opacity: 1; }
+    }
+
+    /* ============================================
+       Scroll Reveal
+       ============================================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================================
+       Romantic Black Shadow Couple Silhouettes
+       ============================================ */
+    .couple-silhouette {
+      position: fixed;
+      bottom: 0;
+      z-index: 8;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(36px) scale(0.96);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 0 22px rgba(245, 200, 107, 0.25));
+    }
+
+    .couple-silhouette.visible {
+      opacity: 0.9;
+      transform: translateY(0) scale(1);
+    }
+
+    @keyframes floatUpLantern {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.85);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      40% {
+        transform: translateY(-42vh) translateX(24px) scale(0.95) rotate(2deg);
+      }
+      70% {
+        transform: translateY(-78vh) translateX(-18px) scale(0.82) rotate(-2deg);
+        opacity: 0.95;
+      }
+      100% {
+        transform: translateY(-120vh) translateX(12px) scale(0.65) rotate(1deg);
+        opacity: 0;
+      }
+    }
+
+    /* ============================================
+       Diya Flame & Sparkler Animation
+       ============================================ */
+    .diya-flame {
+      transform-origin: 50% 85%;
+      animation: flicker 1.6s ease-in-out infinite alternate;
+    }
+
+    .diya-halo {
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    @keyframes flicker {
+      0% { transform: scale(1) rotate(-1.5deg); opacity: 0.95; }
+      50% { transform: scale(1.06, 1.12) rotate(1.5deg); opacity: 1; }
+      100% { transform: scale(0.97, 1.04) rotate(-1deg); opacity: 0.9; }
+    }
+
+    .sparkler-active .spark-ray {
+      animation: sparkBurst 0.9s ease-out infinite;
+    }
+
+    @keyframes sparkBurst {
+      0% { transform: scale(0.4); opacity: 1; }
+      70% { opacity: 0.85; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+
+    /* Fairy light dots in hero */
+    .fairy-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--accent-soft);
+      box-shadow: 0 0 12px 3px var(--accent-glow);
+      animation: fairyPulse 3.2s ease-in-out infinite;
+    }
+
+    @keyframes fairyPulse {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.3); }
+    }
+
+    /* Wishes sticky note */
+    .wish-note {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+      border: 1px solid var(--accent-border);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .wish-note:hover {
+      transform: translateY(-3px) rotate(0deg) !important;
+      border-color: var(--accent);
+    }
+
+    /* Modal animation */
+    .modal-backdrop {
+      background: rgba(5, 8, 20, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .royal-scroll-backdrop {
+      background: radial-gradient(circle at center, rgba(128, 18, 36, 0.9) 0%, rgba(74, 9, 20, 0.94) 55%, rgba(36, 4, 10, 0.97) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .rope-pull {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: top center;
+    }
+
+    .rope-pull.pulled {
+      transform: translateY(12px) scaleY(1.12);
+    }
+
+    .modal-pop {
+      animation: modalPop 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.92) translateY(16px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Subtle pulse for active audio button */
+    .audio-playing {
+      animation: audioPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes audioPulse {
+      0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow); }
+      50% { box-shadow: 0 0 0 10px rgba(245, 200, 107, 0); }
+    }
+
+    /* Floating hint */
+    .click-hint {
+      opacity: 0.72;
+      animation: gentleFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* ============================================
+       Polaroid Photo Memory Wall Styles
+       ============================================ */
+    .polaroid-card {
+      background: linear-gradient(175deg, #fffdf8 0%, #f6efe2 100%);
+      color: #2b2118;
+      padding: 12px 12px 18px 12px;
+      border-radius: 6px;
+      box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.38),
+        0 2px 6px rgba(0, 0, 0, 0.22);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s ease;
+    }
+
+    .polaroid-card:hover {
+      transform: translateY(-8px) rotate(0deg) scale(1.03) !important;
+      box-shadow:
+        0 24px 48px rgba(0, 0, 0, 0.48),
+        0 0 28px var(--accent-glow);
+      z-index: 15;
+    }
+
+    .polaroid-tape {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 68px;
+      height: 20px;
+      background: rgba(255, 244, 214, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      backdrop-filter: blur(2px);
+      border-radius: 2px;
+    }
+
+    /* Timeline glowing spine */
+    .timeline-spine {
+      background: linear-gradient(180deg, transparent 0%, var(--accent) 12%, var(--accent) 88%, transparent 100%);
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    .timeline-dot {
+      background: var(--accent);
+      box-shadow: 0 0 0 5px var(--card-bg), 0 0 18px var(--accent);
+    }
+
+    /* Resolution checked state */
+    .res-card.checked {
+      border-color: var(--accent);
+      background: var(--card-hover);
+      box-shadow: 0 0 24px var(--accent-glow);
+    }
+
+    .res-check {
+      transition: all 0.25s ease;
+    }
+
+    .res-card.checked .res-check {
+      background: var(--accent);
+      color: #1b1408;
+      border-color: var(--accent);
+    }
+
+    /* Phuljhari active cursor indicator */
+    body.phuljhari-on {
+      cursor: crosshair;
+    }
+
+    /* Promise sealed glow */
+    .promise-sealed {
+      border-color: var(--accent) !important;
+      box-shadow:
+        0 0 42px var(--accent-glow),
+        0 20px 60px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    /* ============================================
+       Tear Flood Overlay (Rising Water Level)
+       ============================================ */
+    #tearFlood {
+      position: fixed;
+      inset: auto 0 0 0;
+      height: 0vh;
+      z-index: 35;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.34) 0%, rgba(14, 116, 144, 0.56) 55%, rgba(12, 74, 110, 0.78) 100%);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      transition: height 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    #tearFlood::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background: linear-gradient(90deg, transparent, rgba(224, 242, 254, 0.85), transparent);
+      box-shadow: 0 0 18px rgba(125, 211, 252, 0.8);
+      animation: waveShimmer 2.4s ease-in-out infinite;
+    }
+
+    @keyframes waveShimmer {
+      0%, 100% { transform: translateX(-8%); opacity: 0.75; }
+      50% { transform: translateX(8%); opacity: 1; }
+    }
+
+    .falling-tear {
+      position: fixed;
+      top: -40px;
+      z-index: 38;
+      pointer-events: none;
+      font-size: 1.5rem;
+      animation: tearDropFall 1.35s cubic-bezier(0.55, 0.08, 0.68, 0.53) forwards;
+    }
+
+    @keyframes tearDropFall {
+      0% { transform: translateY(0) scale(0.8); opacity: 0.95; }
+      100% { transform: translateY(110vh) scale(1.15); opacity: 0.3; }
+    }
+
+    /* Underwater Sea Creatures & Bubbles inside Tear Flood */
+    .sea-creature {
+      position: absolute;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.28));
+      will-change: transform, opacity;
+      opacity: 0;
+      transition: opacity 0.7s ease;
+    }
+
+    .sea-creature.alive {
+      opacity: 1;
+    }
+
+    @keyframes swimRightAlive {
+      0% { transform: translateX(-16vw) translateY(0) scaleX(-1) rotate(-3deg); }
+      25% { transform: translateX(20vw) translateY(-16px) scaleX(-1) rotate(3deg); }
+      50% { transform: translateX(52vw) translateY(8px) scaleX(-1) rotate(-2deg); }
+      75% { transform: translateX(82vw) translateY(-12px) scaleX(-1) rotate(2deg); }
+      100% { transform: translateX(116vw) translateY(4px) scaleX(-1) rotate(-3deg); }
+    }
+
+    @keyframes swimLeftAlive {
+      0% { transform: translateX(116vw) translateY(0) rotate(3deg); }
+      25% { transform: translateX(80vw) translateY(14px) rotate(-3deg); }
+      50% { transform: translateX(48vw) translateY(-12px) rotate(2deg); }
+      75% { transform: translateX(18vw) translateY(10px) rotate(-2deg); }
+      100% { transform: translateX(-16vw) translateY(-4px) rotate(3deg); }
+    }
+
+    @keyframes dolphinLeap {
+      0% { transform: translateX(-18vw) translateY(12px) scaleX(-1) rotate(-14deg); }
+      25% { transform: translateX(22vw) translateY(-28px) scaleX(-1) rotate(8deg); }
+      50% { transform: translateX(55vw) translateY(14px) scaleX(-1) rotate(-12deg); }
+      75% { transform: translateX(84vw) translateY(-24px) scaleX(-1) rotate(6deg); }
+      100% { transform: translateX(118vw) translateY(10px) scaleX(-1) rotate(-10deg); }
+    }
+
+    @keyframes jellyPulse {
+      0%, 100% { transform: translateY(0) scale(1, 0.92) rotate(-4deg); }
+      50% { transform: translateY(-28px) scale(0.92, 1.08) rotate(4deg); }
+    }
+
+    @keyframes crabScuttle {
+      0%, 100% { transform: translateX(0) rotate(-3deg); }
+      25% { transform: translateX(18px) rotate(3deg); }
+      50% { transform: translateX(36px) rotate(-2deg); }
+      75% { transform: translateX(18px) rotate(2deg); }
+    }
+
+    @keyframes swayCoral {
+      0%, 100% { transform: rotate(-4deg); transform-origin: bottom center; }
+      50% { transform: rotate(4deg); transform-origin: bottom center; }
+    }
+
+    @keyframes bubbleRise {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      20% { opacity: 0.75; }
+      100% { transform: translateY(-95vh) scale(1.25); opacity: 0; }
+    }
+
+    /* ============================================
+       Cinematic Scroll-Driven Seasons of 2027
+       ============================================ */
+    body[data-season="winter"] {
+      background: linear-gradient(160deg, #061326 0%, #0f2947 50%, #1c3a5e 100%);
+    }
+    body[data-season="spring"] {
+      background: linear-gradient(160deg, #1b0f26 0%, #3d1c3d 50%, #243635 100%);
+    }
+    body[data-season="summer"] {
+      background: linear-gradient(160deg, #211408 0%, #4a2a10 50%, #1c2e38 100%);
+    }
+    body[data-season="autumn"] {
+      background: linear-gradient(160deg, #210e0c 0%, #4a1e16 50%, #2b1824 100%);
+    }
+
+    #seasonHud {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 42;
+      pointer-events: none;
+      background: var(--pill-bg);
+      border: 1px solid var(--accent-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: all 0.5s ease;
+    }
+
+    /* Scroll-linked living world layer */
+    #livingWorld {
+      position: fixed;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .world-tree {
+      position: fixed;
+      bottom: -14px;
+      width: 280px;
+      height: 480px;
+      z-index: 6;
+      pointer-events: none;
+      filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.55));
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+    .world-tree.left { left: -48px; }
+    .world-tree.right { right: -48px; transform: scaleX(-1); }
+
+    .tree-canopy-dark { transition: fill 1.2s ease; }
+    .tree-canopy-mid { transition: fill 1.2s ease; }
+    .tree-canopy-light { transition: fill 1.2s ease; }
+
+    body[data-season="winter"] .tree-canopy-dark { fill: #4a6b8a; }
+    body[data-season="winter"] .tree-canopy-mid { fill: #7aa0c2; }
+    body[data-season="winter"] .tree-canopy-light { fill: #dceefa; }
+
+    body[data-season="spring"] .tree-canopy-dark { fill: #8c3d5e; }
+    body[data-season="spring"] .tree-canopy-mid { fill: #cf6f94; }
+    body[data-season="spring"] .tree-canopy-light { fill: #fad2e1; }
+
+    body[data-season="summer"] .tree-canopy-dark { fill: #184523; }
+    body[data-season="summer"] .tree-canopy-mid { fill: #2d6e36; }
+    body[data-season="summer"] .tree-canopy-light { fill: #63a655; }
+
+    body[data-season="autumn"] .tree-canopy-dark { fill: #6e2614; }
+    body[data-season="autumn"] .tree-canopy-mid { fill: #b84a1f; }
+    body[data-season="autumn"] .tree-canopy-light { fill: #eb933b; }
+
+    .monkey-swing {
+      transform-origin: center top;
+      animation: monkeySwing 4.2s ease-in-out infinite alternate;
+    }
+    @keyframes monkeySwing {
+      0% { transform: rotate(-6deg); }
+      100% { transform: rotate(6deg); }
+    }
+
+    .bird-fly {
+      position: fixed;
+      top: 14vh;
+      width: 58px;
+      height: 36px;
+      z-index: 8;
+      pointer-events: none;
+      opacity: 0.82;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+      animation: birdGlide 20s linear infinite;
+    }
+    .bird-wing-left {
+      transform-origin: 50% 55%;
+      animation: flapLeft 0.65s ease-in-out infinite alternate;
+    }
+    .bird-wing-right {
+      transform-origin: 50% 55%;
+      animation: flapRight 0.65s ease-in-out infinite alternate;
+    }
+    @keyframes flapLeft {
+      0% { transform: rotate(-28deg) scaleY(0.8); }
+      100% { transform: rotate(22deg) scaleY(1.08); }
+    }
+    @keyframes flapRight {
+      0% { transform: rotate(28deg) scaleY(0.8); }
+      100% { transform: rotate(-22deg) scaleY(1.08); }
+    }
+    @keyframes birdGlide {
+      0% { transform: translateX(-12vw) translateY(0) scale(0.95); }
+      25% { transform: translateX(22vw) translateY(-22px) scale(1); }
+      50% { transform: translateX(52vw) translateY(12px) scale(0.92); }
+      75% { transform: translateX(80vw) translateY(-16px) scale(1.02); }
+      100% { transform: translateX(114vw) translateY(0) scale(0.95); }
+    }
+
+    /* People lifted by huge bouquets of realistic balloons on scroll */
+    .balloon-person {
+      position: fixed;
+      bottom: -340px;
+      z-index: 9;
+      pointer-events: none;
+      width: 170px;
+      height: 290px;
+      transition: transform 0.28s linear, opacity 0.65s ease;
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.45));
+    }
+
+    /* Extra Festive Garland & Decorative Swags */
+    .festive-garland {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      z-index: 30;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+
+    .garland-bulb {
+      animation: fairyPulse 2.8s ease-in-out infinite;
+    }
+
+    .season-drop {
+      position: fixed;
+      top: -32px;
+      z-index: 7;
+      pointer-events: none;
+      font-size: 1.15rem;
+      opacity: 0.78;
+      animation: seasonFall linear forwards;
+    }
+
+    @keyframes seasonFall {
+      0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.85; }
+      100% { transform: translateY(108vh) translateX(36px) rotate(220deg); opacity: 0; }
+    }
+
+    /* Joyful Shower of Hearts & Flowers */
+    .celebration-petal {
+      position: fixed;
+      top: -48px;
+      z-index: 48;
+      pointer-events: none;
+      animation: showerFall linear forwards;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
+    }
+
+    @keyframes showerFall {
+      0% { transform: translateY(0) translateX(0) rotate(0deg) scale(0.8); opacity: 0; }
+      10% { opacity: 1; }
+      50% { transform: translateY(52vh) translateX(28px) rotate(180deg) scale(1.1); }
+      100% { transform: translateY(112vh) translateX(-20px) rotate(360deg) scale(0.95); opacity: 0; }
+    }
+
+    /* Decorative Oval Medallion Cards for Wish Lanterns & Resolutions */
+    .oval-ornate-card {
+      border-radius: 9999px;
+      border: 1.5px solid var(--accent-border);
+      background: linear-gradient(150deg, rgba(255, 255, 255, 0.1), rgba(18, 25, 56, 0.62));
+      box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.34),
+        inset 0 0 18px rgba(245, 200, 107, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      position: relative;
+      transition: transform 0.32s ease, box-shadow 0.32s ease, border-color 0.32s ease;
+    }
+
+    .oval-ornate-card::before {
+      content: '✦';
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: var(--accent);
+      text-shadow: 0 0 8px var(--accent-glow);
+      background: var(--bg-mid);
+      padding: 0 6px;
+      border-radius: 9999px;
+    }
+
+    .oval-ornate-card:hover {
+      transform: translateY(-4px) scale(1.02);
+      border-color: var(--accent);
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.42),
+        0 0 26px var(--accent-glow),
+        inset 0 0 22px rgba(245, 200, 107, 0.22);
+    }
+
+    .oval-input-box {
+      border-radius: 9999px;
+      border: 1.5px solid var(--accent-border);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 0 12px rgba(245, 200, 107, 0.08), 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    /* ============================================
+       Royal Ancient Scroll Modal (Wish Lanterns)
+       ============================================ */
+    .royal-scroll-wrap {
+      animation: scrollUnroll 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transform-origin: center center;
+    }
+
+    @keyframes scrollUnroll {
+      0% { transform: scaleY(0.14) scaleX(0.92); opacity: 0; }
+      60% { transform: scaleY(1.03) scaleX(1); opacity: 1; }
+      100% { transform: scaleY(1) scaleX(1); opacity: 1; }
+    }
+
+    .scroll-roller {
+      height: 28px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #5c3214 0%, #9e632b 32%, #4a250d 72%, #291306 100%);
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.55),
+        inset 0 2px 3px rgba(255, 224, 168, 0.38);
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .scroll-cap {
+      width: 18px;
+      height: 36px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #ffe599 0%, #c9922c 50%, #7a5210 100%);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      margin: 0 -6px;
+    }
+
+    .scroll-parchment {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 250, 230, 0.65), transparent 60%),
+        linear-gradient(90deg, #c9a66b 0%, #f3e0b5 12%, #f8ebd0 50%, #f3e0b5 88%, #c9a66b 100%);
+      color: #3d2410;
+      border-left: 2px solid #9e733b;
+      border-right: 2px solid #9e733b;
+      box-shadow: inset 0 18px 28px rgba(102, 62, 22, 0.25), inset 0 -18px 28px rgba(102, 62, 22, 0.25);
+    }
+
+    .wax-seal {
+      width: 50px;
+      height: 50px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, #e04848 0%, #a81c1c 62%, #690e0e 100%);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(255, 190, 190, 0.35);
+      border: 2px solid rgba(255, 215, 160, 0.4);
+    }
+
+    /* ============================================
+       Interactive Glass Jar of Paper Chits (Resolutions)
+       ============================================ */
+    .chit-jar-btn {
+      transition: transform 0.25s ease;
+    }
+    .chit-jar-btn:hover {
+      transform: scale(1.04) rotate(-1.5deg);
+    }
+    .chit-jar-btn:active {
+      transform: scale(0.97) rotate(2deg);
+    }
+    .jar-shake {
+      animation: jarShake 0.45s ease-in-out;
+    }
+    @keyframes jarShake {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-6deg); }
+      40% { transform: rotate(6deg); }
+      60% { transform: rotate(-4deg); }
+      80% { transform: rotate(4deg); }
+    }
+    .revealed-chit-pop {
+      animation: chitPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes chitPop {
+      0% { transform: translateY(24px) scale(0.7) rotate(-8deg); opacity: 0; }
+      100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+    }
+  </style>
+</head>
+<body data-season="winter">
+  <!-- Subtle Ambient Radial Glow -->
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- Festive Fairy Light Garland along the top -->
+  <svg class="festive-garland" viewBox="0 0 1200 56" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 4 Q150 48 300 10 Q450 48 600 10 Q750 48 900 10 Q1050 48 1200 4" fill="none" stroke="rgba(245,200,107,0.45)" stroke-width="1.5" />
+    <circle class="garland-bulb" cx="75" cy="24" r="3.5" fill="#ffe599" />
+    <circle class="garland-bulb" cx="150" cy="30" r="4" fill="#fff5cc" style="animation-delay:0.4s" />
+    <circle class="garland-bulb" cx="225" cy="24" r="3.5" fill="#f5c86b" style="animation-delay:0.8s" />
+    <circle class="garland-bulb" cx="375" cy="26" r="3.5" fill="#ffe599" style="animation-delay:0.2s" />
+    <circle class="garland-bulb" cx="450" cy="31" r="4" fill="#fff5cc" style="animation-delay:0.6s" />
+    <circle class="garland-bulb" cx="525" cy="26" r="3.5" fill="#f5c86b" style="animation-delay:1.0s" />
+    <circle class="garland-bulb" cx="675" cy="26" r="3.5" fill="#ffe599" style="animation-delay:0.3s" />
+    <circle class="garland-bulb" cx="750" cy="31" r="4" fill="#fff5cc" style="animation-delay:0.7s" />
+    <circle class="garland-bulb" cx="825" cy="26" r="3.5" fill="#f5c86b" style="animation-delay:1.1s" />
+    <circle class="garland-bulb" cx="975" cy="24" r="3.5" fill="#ffe599" style="animation-delay:0.5s" />
+    <circle class="garland-bulb" cx="1050" cy="30" r="4" fill="#fff5cc" style="animation-delay:0.9s" />
+    <circle class="garland-bulb" cx="1125" cy="24" r="3.5" fill="#f5c86b" style="animation-delay:1.3s" />
+  </svg>
+
+  <!-- Live Season Indicator Pill -->
+  <div id="seasonHud" class="rounded-full px-4 py-1.5 text-xs uppercase tracking-[0.2em] accent-text flex items-center gap-2">
+    <span id="seasonHudIcon">❄️</span>
+    <span id="seasonHudText">Winter • Jan–Mar 2027</span>
+  </div>
+
+  <!-- Top Theme Switcher -->
+  <div class="fixed top-4 right-4 z-40 flex items-center gap-1 p-1 rounded-full glass-card">
+    <button type="button" data-theme-btn="midnight-gold" class="theme-pill active px-3 py-1.5 rounded-full text-[11px] sm:text-xs cursor-pointer">Midnight Gold</button>
+    <button type="button" data-theme-btn="rose-quartz" class="theme-pill px-3 py-1.5 rounded-full text-[11px] sm:text-xs cursor-pointer">Rose Quartz</button>
+    <button type="button" data-theme-btn="royal-peacock" class="theme-pill px-3 py-1.5 rounded-full text-[11px] sm:text-xs cursor-pointer">Royal Peacock</button>
+  </div>
+
+  <!-- Cinematic Scroll-Linked Living World (Realistic Trees, Monkeys, Birds, People lifted by Balloons) -->
+  <div id="livingWorld" aria-hidden="true">
+    <!-- Flying Realistic Bird Silhouettes -->
+    <div id="birdOne" class="bird-fly" style="top: 12vh; animation-duration: 21s;">
+      <svg viewBox="0 0 80 50" fill="none" class="w-full h-full">
+        <path class="bird-wing-left" d="M40 28 C28 12, 12 8, 2 18 C14 20, 26 26, 40 31 Z" fill="rgba(255,248,235,0.88)" />
+        <path class="bird-wing-right" d="M40 28 C52 12, 68 8, 78 18 C66 20, 54 26, 40 31 Z" fill="rgba(240,232,215,0.78)" />
+        <ellipse cx="40" cy="31" rx="7" ry="2.8" fill="rgba(255,248,235,0.92)" />
+        <path d="M33 31 L27 34 L33 32 Z" fill="rgba(240,232,215,0.85)" />
+      </svg>
+    </div>
+    <div id="birdTwo" class="bird-fly" style="top: 20vh; animation-duration: 26s; animation-delay: -10s; width: 42px; height: 26px; opacity: 0.68;">
+      <svg viewBox="0 0 80 50" fill="none" class="w-full h-full">
+        <path class="bird-wing-left" d="M40 28 C28 12, 12 8, 2 18 C14 20, 26 26, 40 31 Z" fill="rgba(255,248,235,0.88)" />
+        <path class="bird-wing-right" d="M40 28 C52 12, 68 8, 78 18 C66 20, 54 26, 40 31 Z" fill="rgba(240,232,215,0.78)" />
+        <ellipse cx="40" cy="31" rx="7" ry="2.8" fill="rgba(255,248,235,0.92)" />
+      </svg>
+    </div>
+    <div id="birdThree" class="bird-fly" style="top: 16vh; animation-duration: 23s; animation-delay: -15s; width: 34px; height: 22px; opacity: 0.55;">
+      <svg viewBox="0 0 80 50" fill="none" class="w-full h-full">
+        <path class="bird-wing-left" d="M40 28 C28 12, 12 8, 2 18 C14 20, 26 26, 40 31 Z" fill="rgba(255,248,235,0.85)" />
+        <path class="bird-wing-right" d="M40 28 C52 12, 68 8, 78 18 C66 20, 54 26, 40 31 Z" fill="rgba(240,232,215,0.72)" />
+        <ellipse cx="40" cy="31" rx="6.5" ry="2.4" fill="rgba(255,248,235,0.88)" />
+      </svg>
+    </div>
+
+    <!-- Left Towering Realistic Tree with Textured Bark, Layered Foliage & Hanging Monkey Silhouette -->
+    <svg class="world-tree left opacity-90 hidden md:block" viewBox="0 0 280 480" fill="none">
+      <defs>
+        <linearGradient id="barkGradL" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#1e130c" />
+          <stop offset="48%" stop-color="#3d2718" />
+          <stop offset="100%" stop-color="#24160d" />
+        </linearGradient>
+      </defs>
+      <!-- Trunk & Roots -->
+      <path d="M58 480 Q80 420 82 320 Q84 230 70 160 L96 155 Q114 225 120 325 Q128 415 162 480 Z" fill="url(#barkGradL)" />
+      <!-- Major Branches -->
+      <path d="M84 250 Q48 216 14 196" stroke="#2d1d12" stroke-width="14" stroke-linecap="round" />
+      <path d="M104 226 Q156 184 206 168" stroke="#2d1d12" stroke-width="12" stroke-linecap="round" />
+      <path d="M116 204 Q168 158 198 118" stroke="#2d1d12" stroke-width="8" stroke-linecap="round" />
+      <path d="M168 176 Q204 188 232 184" stroke="#2d1d12" stroke-width="6" stroke-linecap="round" />
+      <!-- Subtle Bark Texture -->
+      <path d="M92 460 Q98 390 96 310 M108 450 Q112 370 106 280" stroke="rgba(255,220,180,0.08)" stroke-width="2" />
+
+      <!-- Volumetric Layered Canopy -->
+      <g>
+        <ellipse class="tree-canopy-dark" cx="95" cy="148" rx="92" ry="64" />
+        <ellipse class="tree-canopy-dark" cx="168" cy="142" rx="68" ry="50" />
+        <ellipse class="tree-canopy-dark" cx="44" cy="176" rx="60" ry="44" />
+
+        <ellipse class="tree-canopy-mid" cx="84" cy="118" rx="76" ry="54" />
+        <ellipse class="tree-canopy-mid" cx="152" cy="118" rx="58" ry="42" />
+        <ellipse class="tree-canopy-mid" cx="40" cy="152" rx="48" ry="34" />
+
+        <ellipse class="tree-canopy-light" cx="96" cy="86" rx="54" ry="34" opacity="0.88" />
+        <ellipse class="tree-canopy-light" cx="144" cy="96" rx="40" ry="26" opacity="0.82" />
+        <ellipse class="tree-canopy-light" cx="56" cy="128" rx="36" ry="22" opacity="0.75" />
+      </g>
+
+      <!-- Realistic Hanging Monkey Silhouette -->
+      <g class="monkey-swing" transform="translate(206, 180)">
+        <!-- Hanging tail & arm -->
+        <path d="M0 0 Q-4 18 -10 26" stroke="#24160e" stroke-width="3.2" stroke-linecap="round" />
+        <path d="M-12 24 C-24 12, -32 22, -26 32" stroke="#24160e" stroke-width="2.6" fill="none" stroke-linecap="round" />
+        <!-- Body -->
+        <ellipse cx="-10" cy="34" rx="7.5" ry="11" transform="rotate(14 -10 34)" fill="#2b1b11" />
+        <!-- Head -->
+        <circle cx="-11" cy="22" r="5.8" fill="#2b1b11" />
+        <!-- Legs -->
+        <path d="M-12 42 Q-18 52 -15 60 M-7 43 Q-2 52 -6 59" stroke="#24160e" stroke-width="3" stroke-linecap="round" />
+      </g>
+    </svg>
+
+    <!-- Right Towering Realistic Tree -->
+    <svg class="world-tree right opacity-85 hidden md:block" viewBox="0 0 280 480" fill="none">
+      <defs>
+        <linearGradient id="barkGradR" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#1e130c" />
+          <stop offset="48%" stop-color="#3d2718" />
+          <stop offset="100%" stop-color="#24160d" />
+        </linearGradient>
+      </defs>
+      <path d="M58 480 Q80 420 82 320 Q84 230 70 160 L96 155 Q114 225 120 325 Q128 415 162 480 Z" fill="url(#barkGradR)" />
+      <path d="M84 250 Q48 216 14 196" stroke="#2d1d12" stroke-width="14" stroke-linecap="round" />
+      <path d="M104 226 Q156 184 206 168" stroke="#2d1d12" stroke-width="12" stroke-linecap="round" />
+      <path d="M116 204 Q168 158 198 118" stroke="#2d1d12" stroke-width="8" stroke-linecap="round" />
+      <path d="M92 460 Q98 390 96 310 M108 450 Q112 370 106 280" stroke="rgba(255,220,180,0.08)" stroke-width="2" />
+
+      <g>
+        <ellipse class="tree-canopy-dark" cx="95" cy="148" rx="92" ry="64" />
+        <ellipse class="tree-canopy-dark" cx="168" cy="142" rx="68" ry="50" />
+        <ellipse class="tree-canopy-dark" cx="44" cy="176" rx="60" ry="44" />
+
+        <ellipse class="tree-canopy-mid" cx="84" cy="118" rx="76" ry="54" />
+        <ellipse class="tree-canopy-mid" cx="152" cy="118" rx="58" ry="42" />
+        <ellipse class="tree-canopy-mid" cx="40" cy="152" rx="48" ry="34" />
+
+        <ellipse class="tree-canopy-light" cx="96" cy="86" rx="54" ry="34" opacity="0.88" />
+        <ellipse class="tree-canopy-light" cx="144" cy="96" rx="40" ry="26" opacity="0.82" />
+        <ellipse class="tree-canopy-light" cx="56" cy="128" rx="36" ry="22" opacity="0.75" />
+      </g>
+    </svg>
+
+    <!-- Extra Background Realistic Tree (Left Mid) -->
+    <svg class="world-tree opacity-65 hidden lg:block" style="left: 90px; bottom: -40px; width: 200px; height: 360px;" viewBox="0 0 280 480" fill="none">
+      <path d="M90 480 Q106 390 108 300 Q110 210 98 150 L124 148 Q138 210 144 305 Q150 395 178 480 Z" fill="#23160e" />
+      <ellipse class="tree-canopy-dark" cx="116" cy="145" rx="88" ry="60" />
+      <ellipse class="tree-canopy-mid" cx="108" cy="112" rx="72" ry="50" />
+      <ellipse class="tree-canopy-light" cx="118" cy="84" rx="48" ry="30" opacity="0.8" />
+    </svg>
+
+    <!-- Extra Background Realistic Tree (Right Mid) -->
+    <svg class="world-tree opacity-60 hidden lg:block" style="right: 90px; bottom: -40px; width: 200px; height: 360px; transform: scaleX(-1);" viewBox="0 0 280 480" fill="none">
+      <path d="M90 480 Q106 390 108 300 Q110 210 98 150 L124 148 Q138 210 144 305 Q150 395 178 480 Z" fill="#23160e" />
+      <ellipse class="tree-canopy-dark" cx="116" cy="145" rx="88" ry="60" />
+      <ellipse class="tree-canopy-mid" cx="108" cy="112" rx="72" ry="50" />
+      <ellipse class="tree-canopy-light" cx="118" cy="84" rx="48" ry="30" opacity="0.8" />
+    </svg>
+
+    <!-- Floating Glossy Heart-Shaped Balloons (No Humans) -->
+    <div id="balloonWalkerLeft" class="balloon-person left-2 sm:left-8" style="opacity: 0;">
+      <svg viewBox="0 0 180 280" class="w-full h-full" fill="none">
+        <defs>
+          <radialGradient id="heartRose" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ffc2d4" />
+            <stop offset="45%" stop-color="#f43f5e" />
+            <stop offset="100%" stop-color="#9f1239" />
+          </radialGradient>
+          <radialGradient id="heartGold" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#fef08a" />
+            <stop offset="45%" stop-color="#f59e0b" />
+            <stop offset="100%" stop-color="#b45309" />
+          </radialGradient>
+          <radialGradient id="heartPink" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#fbcfe8" />
+            <stop offset="45%" stop-color="#ec4899" />
+            <stop offset="100%" stop-color="#9d174d" />
+          </radialGradient>
+        </defs>
+        <!-- Curling glossy ribbons -->
+        <path d="M56 118 Q48 158 62 198 T54 256" stroke="rgba(255,240,215,0.58)" stroke-width="1.4" fill="none" />
+        <path d="M96 96 Q104 146 90 190 T98 258" stroke="rgba(255,240,215,0.55)" stroke-width="1.4" fill="none" />
+        <path d="M132 128 Q140 168 124 206 T132 256" stroke="rgba(255,240,215,0.5)" stroke-width="1.4" fill="none" />
+        <!-- Heart Balloon 1 -->
+        <path d="M56 118 C56 118 22 92 22 68 C22 52 35 42 46 42 C52 42 56 46 56 50 C56 46 60 42 66 42 C77 42 90 52 90 68 C90 92 56 118 56 118 Z" fill="url(#heartRose)" />
+        <ellipse cx="38" cy="60" rx="5" ry="9" transform="rotate(-24 38 60)" fill="rgba(255,255,255,0.5)" />
+        <!-- Heart Balloon 2 (Center Big) -->
+        <path d="M96 96 C96 96 58 66 58 38 C58 20 73 8 86 8 C92 8 96 13 96 18 C96 13 100 8 106 8 C119 8 134 20 134 38 C134 66 96 96 96 96 Z" fill="url(#heartGold)" />
+        <ellipse cx="76" cy="30" rx="6" ry="11" transform="rotate(-22 76 30)" fill="rgba(255,255,255,0.52)" />
+        <!-- Heart Balloon 3 -->
+        <path d="M132 128 C132 128 102 104 102 82 C102 68 113 58 123 58 C128 58 132 62 132 66 C132 62 136 58 141 58 C151 58 162 68 162 82 C162 104 132 128 132 128 Z" fill="url(#heartPink)" />
+        <ellipse cx="116" cy="76" rx="4.5" ry="8" transform="rotate(-22 116 76)" fill="rgba(255,255,255,0.48)" />
+      </svg>
+    </div>
+
+    <!-- Romantic Couple Silhouette: Girl resting head on Boy's shoulder (Moments We Cherished) -->
+    <div id="coupleShoulderSilhouette" class="couple-silhouette left-4 sm:left-10 w-44 sm:w-56 md:w-64" aria-hidden="true">
+      <svg viewBox="0 0 240 200" fill="none" class="w-full h-full">
+        <!-- Soft glowing moon/aura behind them -->
+        <circle cx="122" cy="96" r="64" fill="rgba(255, 224, 150, 0.14)" />
+        <!-- Ground / bench shadow -->
+        <ellipse cx="120" cy="186" rx="92" ry="10" fill="rgba(0,0,0,0.55)" />
+        <rect x="46" y="156" width="148" height="10" rx="4" fill="#0b0b0f" />
+        <rect x="60" y="164" width="8" height="22" rx="2" fill="#0b0b0f" />
+        <rect x="172" y="164" width="8" height="22" rx="2" fill="#0b0b0f" />
+        <!-- Boy sitting (left) -->
+        <circle cx="98" cy="78" r="16" fill="#09090d" />
+        <path d="M74 156 C74 114, 82 96, 98 96 C114 96, 122 114, 122 156 Z" fill="#09090d" />
+        <path d="M84 156 L78 184 L96 184 L100 156 Z" fill="#09090d" />
+        <path d="M104 156 L108 184 L124 184 L120 156 Z" fill="#09090d" />
+        <!-- Girl sitting & resting head gently on boy's shoulder (right) -->
+        <circle cx="124" cy="90" r="14.5" fill="#09090d" />
+        <!-- Flowing hair silhouette -->
+        <path d="M126 78 C144 82, 150 102, 146 124 C138 118, 132 104, 122 102 Z" fill="#09090d" />
+        <path d="M112 156 C112 120, 118 104, 132 104 C146 104, 156 122, 158 156 Z" fill="#09090d" />
+        <path d="M122 156 L128 184 L144 184 L140 156 Z" fill="#09090d" />
+        <path d="M138 156 L146 184 L160 184 L154 156 Z" fill="#09090d" />
+        <!-- Small floating heart glow above them -->
+        <path d="M112 52 C112 52 100 44 100 36 C100 31 104 28 108 28 C110 28 112 30 112 32 C112 30 114 28 116 28 C120 28 124 31 124 36 C124 44 112 52 112 52 Z" fill="rgba(245, 200, 107, 0.72)" />
+      </svg>
+    </div>
+
+    <!-- Romantic Couple Silhouette: Boy kneeling & proposing to Girl (Proposal section) -->
+    <div id="coupleProposalSilhouette" class="couple-silhouette right-4 sm:right-10 w-48 sm:w-60 md:w-72" aria-hidden="true">
+      <svg viewBox="0 0 260 220" fill="none" class="w-full h-full">
+        <!-- Soft romantic halo -->
+        <circle cx="132" cy="112" r="72" fill="rgba(244, 182, 194, 0.14)" />
+        <!-- Ground shadow -->
+        <ellipse cx="130" cy="204" rx="96" ry="10" fill="rgba(0,0,0,0.55)" />
+        <!-- Boy kneeling on one knee (left) -->
+        <circle cx="88" cy="108" r="14.5" fill="#09090d" />
+        <path d="M74 124 C76 122, 96 122, 100 130 L108 164 L78 164 Z" fill="#09090d" />
+        <!-- Kneeling legs -->
+        <path d="M78 162 L62 198 L92 198 L96 178 Z" fill="#09090d" />
+        <path d="M92 162 L114 166 L118 202 L102 202 L100 176 Z" fill="#09090d" />
+        <!-- Extended arm holding glowing ring -->
+        <path d="M96 132 L126 126" stroke="#09090d" stroke-width="9" stroke-linecap="round" />
+        <circle cx="131" cy="123" r="4.5" fill="#fde68a" />
+        <circle cx="131" cy="123" r="9" fill="rgba(253, 230, 138, 0.35)" />
+        <!-- Girl standing gracefully in dress (right) -->
+        <circle cx="164" cy="70" r="14" fill="#09090d" />
+        <!-- Hair & ponytail -->
+        <path d="M168 60 C182 62, 190 78, 184 96 C178 88, 174 78, 166 76 Z" fill="#09090d" />
+        <!-- Dress torso & skirt -->
+        <path d="M154 88 C154 84, 174 84, 174 88 L178 124 L202 184 L136 184 L150 124 Z" fill="#09090d" />
+        <!-- Legs under dress -->
+        <path d="M158 184 L154 202 L164 202 L166 184 Z" fill="#09090d" />
+        <path d="M174 184 L176 202 L186 202 L182 184 Z" fill="#09090d" />
+        <!-- Girl's hand near heart in surprise -->
+        <path d="M158 96 L142 110" stroke="#09090d" stroke-width="7.5" stroke-linecap="round" />
+        <!-- Floating heart above the ring -->
+        <path d="M131 94 C131 94 120 86 120 79 C120 74 124 71 127 71 C129 71 131 73 131 75 C131 73 133 71 135 71 C138 71 142 74 142 79 C142 86 131 94 131 94 Z" fill="rgba(244, 182, 194, 0.8)" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- Full-Screen Interactive Canvas (Stars, Bokeh/Petals, Fireworks) -->
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle Bloom & Color Grading Overlay -->
+  <div id="colorGradeOverlay" aria-hidden="true"></div>
+
+  <!-- Floating Lantern Container -->
+  <div id="lanternLayer" aria-hidden="true"></div>
+
+  <!-- Rising Tear Flood Overlay (Full Underwater Sea Scene) -->
+  <div id="tearFlood" aria-hidden="true">
+    <!-- Progressive Sea Creatures (revealed as water level rises) -->
+    <div id="seaCreatureLayer" class="absolute inset-0 pointer-events-none"></div>
+    <!-- Rising Air Bubbles -->
+    <div id="bubbleLayer" class="absolute inset-0 pointer-events-none"></div>
+  </div>
+
+  <!-- Main Content Layer -->
+  <main class="content-layer">
+    <!-- ============================================
+         1. HERO SECTION
+         ============================================ -->
+    <section class="min-h-screen flex flex-col items-center justify-center text-center px-5 sm:px-8 pt-24 pb-16 relative">
+      <!-- Small Overline -->
+      <p class="reveal visible uppercase tracking-[0.28em] text-[11px] sm:text-xs accent-text font-medium mb-4">
+        A Warm &amp; Heartfelt New Year Tribute
+      </p>
+
+      <!-- Main Glowing Header -->
+      <h1 class="reveal visible font-display text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight glow-text leading-[1.08] mb-5">
+        Happy New Year<br />
+        <span class="italic font-medium">2027</span>
+      </h1>
+
+      <!-- Delicate Animated Sparkle Divider -->
+      <div class="reveal visible flex items-center justify-center gap-3 w-full max-w-xs sm:max-w-sm mx-auto my-5">
+        <div class="sparkle-line flex-1"></div>
+        <svg class="w-5 h-5 accent-text twinkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 1l2.4 8.6L23 12l-8.6 2.4L12 23l-2.4-8.6L1 12l8.6-2.4L12 1z" />
+        </svg>
+        <div class="sparkle-line flex-1"></div>
+      </div>
+
+      <!-- Dedicated Subtitle -->
+      <p class="reveal visible font-serif-elegant text-xl sm:text-2xl md:text-3xl max-w-2xl leading-relaxed muted-text mb-10">
+        To My Dearest <span class="accent-text font-semibold italic">Vaani</span> — Wishing us a year filled with endless love, laughter, warmth, and togetherness. <span class="block mt-1 text-lg sm:text-xl opacity-90">Forever yours, Krish ✨</span>
+      </p>
+
+      <!-- Countdown Timer to January 1, 2027 -->
+      <div id="countdownWrapper" class="reveal visible w-full max-w-2xl mb-10">
+        <p id="countdownLabel" class="text-xs uppercase tracking-[0.24em] muted-text mb-3">
+          Counting down to January 1, 2027
+        </p>
+        <div id="countdownGrid" class="grid grid-cols-4 gap-2.5 sm:gap-4">
+          <div class="glass-card rounded-2xl py-4 sm:py-5 px-2">
+            <div id="cd-days" class="font-display text-2xl sm:text-4xl md:text-5xl font-bold accent-text tabular-nums">00</div>
+            <div class="text-[10px] sm:text-xs uppercase tracking-widest muted-text mt-1">Days</div>
+          </div>
+          <div class="glass-card rounded-2xl py-4 sm:py-5 px-2">
+            <div id="cd-hours" class="font-display text-2xl sm:text-4xl md:text-5xl font-bold accent-text tabular-nums">00</div>
+            <div class="text-[10px] sm:text-xs uppercase tracking-widest muted-text mt-1">Hours</div>
+          </div>
+          <div class="glass-card rounded-2xl py-4 sm:py-5 px-2">
+            <div id="cd-mins" class="font-display text-2xl sm:text-4xl md:text-5xl font-bold accent-text tabular-nums">00</div>
+            <div class="text-[10px] sm:text-xs uppercase tracking-widest muted-text mt-1">Minutes</div>
+          </div>
+          <div class="glass-card rounded-2xl py-4 sm:py-5 px-2">
+            <div id="cd-secs" class="font-display text-2xl sm:text-4xl md:text-5xl font-bold accent-text tabular-nums">00</div>
+            <div class="text-[10px] sm:text-xs uppercase tracking-widest muted-text mt-1">Seconds</div>
+          </div>
+        </div>
+
+        <!-- Celebratory Banner (shown automatically if 2027 has arrived) -->
+        <div id="welcome2027Banner" class="hidden glass-card rounded-3xl py-6 px-6 sm:px-10">
+          <p class="font-display text-3xl sm:text-4xl glow-text font-bold">Welcome 2027! ✨</p>
+          <p class="font-serif-elegant text-lg sm:text-xl muted-text mt-2">
+            May this brand-new chapter bring us radiant mornings, cozy evenings, and a lifetime of love together, Vaani &amp; Krish!
+          </p>
+        </div>
+      </div>
+
+      <!-- Primary Action Buttons -->
+      <div class="reveal visible flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+        <button id="launchFireworksBtn" type="button" class="primary-btn px-7 sm:px-9 py-3.5 rounded-full font-medium text-sm sm:text-base flex items-center gap-2 cursor-pointer">
+          <span>Launch Fireworks</span>
+          <span>✨</span>
+        </button>
+        <a href="#diya" class="secondary-btn px-6 py-3.5 rounded-full text-sm sm:text-base flex items-center gap-2">
+          <span>Begin Celebration</span>
+          <span>↓</span>
+        </a>
+      </div>
+
+      <p class="click-hint text-[11px] sm:text-xs muted-text mt-8 tracking-wide">
+        Tip: Tap or click anywhere on the sky to burst gentle fireworks ✨
+      </p>
+    </section>
+
+    <!-- ============================================
+         2. VIRTUAL DIYA / LIGHT A SPARKLER FOR 2027
+         ============================================ -->
+    <section id="diya" class="py-16 sm:py-24 px-5 sm:px-8">
+      <div class="reveal max-w-3xl mx-auto">
+        <div class="glass-card rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden">
+          <p class="uppercase tracking-[0.25em] text-[11px] accent-text mb-2">A Cozy Festive Moment</p>
+          <h2 class="font-display text-3xl sm:text-4xl font-semibold glow-text mb-3">Light a Sparkler for 2027</h2>
+          <p class="font-serif-elegant text-lg sm:text-xl muted-text max-w-lg mx-auto mb-8">
+            May the warm glow of this little diya bring peace, brightness, and gentle blessings to your home all year long.
+          </p>
+
+          <!-- Elegant SVG Festive Diya & Sparkler -->
+          <div id="diyaStage" class="relative w-56 h-56 mx-auto flex items-center justify-center mb-8 select-none">
+            <!-- Soft radial light halo -->
+            <div id="diyaHalo" class="diya-halo absolute inset-0 rounded-full opacity-55"
+                 style="background: radial-gradient(circle, rgba(255, 214, 120, 0.52) 0%, rgba(245, 166, 66, 0.16) 45%, transparent 72%);">
+            </div>
+
+            <!-- Sparkler rays (visible when lit) -->
+            <svg id="sparklerRays" class="absolute inset-0 w-full h-full pointer-events-none opacity-0 transition-opacity duration-500" viewBox="0 0 200 200" fill="none">
+              <g class="spark-ray" style="transform-origin: 100px 66px;" stroke="#ffe9a8" stroke-width="2" stroke-linecap="round">
+                <line x1="100" y1="66" x2="100" y2="26" />
+                <line x1="100" y1="66" x2="130" y2="38" />
+                <line x1="100" y1="66" x2="140" y2="68" />
+                <line x1="100" y1="66" x2="128" y2="96" />
+                <line x1="100" y1="66" x2="72" y2="96" />
+                <line x1="100" y1="66" x2="60" y2="68" />
+                <line x1="100" y1="66" x2="70" y2="38" />
+              </g>
+              <g class="spark-ray" style="transform-origin: 100px 66px; animation-delay: 0.45s;" stroke="#f5c86b" stroke-width="1.5" stroke-linecap="round">
+                <line x1="100" y1="66" x2="116" y2="28" />
+                <line x1="100" y1="66" x2="138" y2="50" />
+                <line x1="100" y1="66" x2="136" y2="86" />
+                <line x1="100" y1="66" x2="64" y2="86" />
+                <line x1="100" y1="66" x2="62" y2="50" />
+                <line x1="100" y1="66" x2="84" y2="28" />
+              </g>
+            </svg>
+
+            <!-- Festive Diya SVG -->
+            <svg viewBox="0 0 200 180" class="relative z-10 w-48 h-44 drop-shadow-2xl" aria-label="Festive Diya">
+              <defs>
+                <linearGradient id="diyaClay" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f3c178" />
+                  <stop offset="45%" stop-color="#c67c32" />
+                  <stop offset="100%" stop-color="#7c3d12" />
+                </linearGradient>
+                <linearGradient id="flameOuter" x1="50%" y1="100%" x2="50%" y2="0%">
+                  <stop offset="0%" stop-color="#ff7b29" />
+                  <stop offset="55%" stop-color="#ffbe3d" />
+                  <stop offset="100%" stop-color="#fff7c2" />
+                </linearGradient>
+                <linearGradient id="diyaRim" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ffe09e" />
+                  <stop offset="100%" stop-color="#b56c24" />
+                </linearGradient>
+              </defs>
+
+              <!-- Flame -->
+              <g class="diya-flame">
+                <path d="M100 32 C86 60, 82 78, 100 94 C118 78, 114 60, 100 32 Z" fill="url(#flameOuter)" />
+                <path d="M100 54 C93 69, 92 80, 100 89 C108 80, 107 69, 100 54 Z" fill="#fffbe0" />
+              </g>
+
+              <!-- Wick -->
+              <line x1="100" y1="90" x2="100" y2="102" stroke="#3c220c" stroke-width="3" stroke-linecap="round" />
+
+              <!-- Diya Top Oil Surface -->
+              <ellipse cx="100" cy="108" rx="64" ry="15" fill="url(#diyaRim)" />
+              <ellipse cx="100" cy="109" rx="54" ry="10" fill="#6b3410" opacity="0.55" />
+
+              <!-- Diya Bowl Body -->
+              <path d="M36 108 C42 152, 72 164, 100 164 C128 164, 158 152, 164 108 C142 122, 58 122, 36 108 Z" fill="url(#diyaClay)" />
+
+              <!-- Subtle golden decorative dots -->
+              <g fill="#ffe29a" opacity="0.85">
+                <circle cx="62" cy="134" r="2.2" />
+                <circle cx="78" cy="141" r="2.5" />
+                <circle cx="100" cy="144" r="2.8" />
+                <circle cx="122" cy="141" r="2.5" />
+                <circle cx="138" cy="134" r="2.2" />
+              </g>
+            </svg>
+          </div>
+
+          <button id="lightSparklerBtn" type="button" class="secondary-btn px-7 py-3 rounded-full text-sm sm:text-base font-medium inline-flex items-center gap-2 cursor-pointer">
+            <span id="sparklerBtnLabel">Light a Sparkler for 2027</span>
+            <span>🪔</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         3. PATAKHA & SKY SHOW
+         ============================================ -->
+    <section id="patakha" class="py-12 sm:py-16 px-5 sm:px-8">
+      <div class="reveal max-w-4xl mx-auto">
+        <div class="glass-card rounded-3xl p-6 sm:p-9 text-center">
+          <p class="uppercase tracking-[0.25em] text-[11px] accent-text mb-2">Interactive Celebration</p>
+          <h2 class="font-display text-2xl sm:text-3xl md:text-4xl font-semibold glow-text mb-2">
+            Patakha &amp; Sky Show
+          </h2>
+          <p class="font-serif-elegant text-lg muted-text max-w-xl mx-auto mb-6">
+            Light the sky for Vaani &amp; Krish! Try a roaring Sky Shot, a glittering Golden Anar fountain, the Grand Finale, or turn on the Phuljhari sparkler cursor.
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
+            <button id="btnSkyShot" type="button" class="primary-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium inline-flex items-center gap-2 cursor-pointer">
+              <span>🚀</span><span>Sky Shot (Rocket)</span>
+            </button>
+            <button id="btnGoldenAnar" type="button" class="secondary-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium inline-flex items-center gap-2 cursor-pointer">
+              <span>✨</span><span>Golden Anar (Fountain)</span>
+            </button>
+            <button id="btnGrandFinale" type="button" class="secondary-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium inline-flex items-center gap-2 cursor-pointer">
+              <span>🎆</span><span>Grand Finale Barrage</span>
+            </button>
+            <button id="btnPhuljhari" type="button" class="secondary-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium inline-flex items-center gap-2 cursor-pointer">
+              <span>🪄</span><span id="phuljhariLabel">Phuljhari Sparkler: Off</span>
+            </button>
+          </div>
+
+          <p class="text-[11px] muted-text mt-4">
+            Tip: Enable the sound button (bottom right) for gentle Web Audio pop &amp; chime effects!
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         4. MOMENTS WE CHERISHED IN 2026 (TIMELINE)
+         ============================================ -->
+    <section id="timeline" class="py-16 sm:py-24 px-5 sm:px-8">
+      <div class="max-w-4xl mx-auto">
+        <div class="reveal text-center mb-12">
+          <p class="uppercase tracking-[0.25em] text-[11px] accent-text mb-2">Looking Back With Warmth</p>
+          <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-semibold glow-text">
+            Moments We Cherished in 2026
+          </h2>
+          <p class="font-serif-elegant text-lg sm:text-xl muted-text max-w-xl mx-auto mt-3">
+            Every laugh, late-night talk, and heartbeat we shared this past year stays close to my heart.
+          </p>
+        </div>
+
+        <!-- Vertical Glowing Timeline -->
+        <div class="relative">
+          <div class="timeline-spine absolute left-4 sm:left-1/2 top-0 bottom-0 w-0.5 sm:-translate-x-1/2 rounded-full"></div>
+          <div id="timelineItems" class="space-y-8 sm:space-y-10">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+
+        <!-- Add Custom 2026 Memory Note -->
+        <form id="timelineForm" class="reveal glass-card rounded-3xl p-5 sm:p-6 max-w-2xl mx-auto mt-12 space-y-3">
+          <p class="text-xs uppercase tracking-[0.22em] accent-text text-center">Add a 2026 Memory to the Timeline</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input
+              id="tlMonth"
+              type="text"
+              maxlength="24"
+              placeholder="Month (e.g. Nov 2026)"
+              class="rounded-xl bg-white/10 border border-white/15 px-4 py-2.5 text-sm text-[var(--text-main)] placeholder:text-white/45 focus:outline-none focus:border-[var(--accent)] transition"
+            />
+            <input
+              id="tlTitle"
+              type="text"
+              required
+              maxlength="55"
+              placeholder="Memory title..."
+              class="sm:col-span-2 rounded-xl bg-white/10 border border-white/15 px-4 py-2.5 text-sm text-[var(--text-main)] placeholder:text-white/45 focus:outline-none focus:border-[var(--accent)] transition"
+            />
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input
+              id="tlDesc"
+              type="text"
+              required
+              maxlength="160"
+              placeholder="Write a short reflection about this moment..."
+              class="flex-1 rounded-xl bg-white/10 border border-white/15 px-4 py-2.5 text-sm text-[var(--text-main)] placeholder:text-white/45 focus:outline-none focus:border-[var(--accent)] transition"
+            />
+            <button type="submit" class="primary-btn px-6 py-2.5 rounded-full text-sm font-medium whitespace-nowrap cursor-pointer">
+              Add Memory ✦
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============================================
+         5. PHOTO MEMORY WALL ("Our 2026 Memory Wall")
+         ============================================ -->
+    <section id="memory-wall" class="py-16 sm:py-24 px-5 sm:px-8">
+      <div class="max-w-6xl mx-auto">
+        <div class="reveal text-center mb-10">
+          <p class="uppercase tracking-[0.25em] text-[11px] accent-text mb-2">Snapshots of Gratitude</p>
+          <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-semibold glow-text">
+            Our 2026 Memory Wall
+          </h2>
+          <p class="font-serif-elegant text-lg sm:text-xl muted-text max-w-2xl mx-auto mt-3">
+            A Polaroid collection of warmth, laughter, and milestones throughout 2026. Tap any photo to read the memory, or pin your own!
+          </p>
+          <div class="mt-6">
+            <button id="openAddPhotoBtn" type="button" class="primary-btn px-6 py-3 rounded-full text-sm font-medium inline-flex items-center gap-2 cursor-pointer">
+              <span>+ Add a Photo Memory</span>
+              <span>📸</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Polaroid Grid -->
+        <div id="photoWallGrid" class="reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 sm:gap-9 pt-2">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         6. INTERACTIVE QUESTION: CREATE MORE MEMORIES AHEAD?
+         ============================================ -->
+    <section id="memories-question" class="py-16 sm:py-24 px-5 sm:px-8">
+      <div class="reveal max-w-3xl mx-auto">
+        <div id="questionCard" class="glass-card rounded-3xl p-8 sm:p-14 text-center relative overflow-hidden border-[var(--accent)]/40">
+          <p class="uppercase tracking-[0.3em] text-xs accent-text font-semibold mb-4">From The Bottom Of My Heart</p>
+          <h2 class="font-display text-3xl sm:text-5xl font-bold glow-text leading-tight mb-4">
+            Will you promise to create more memories ahead with me?
+          </h2>
+          <p class="font-serif-elegant text-xl sm:text-2xl muted-text max-w-xl mx-auto mb-8">
+            This means more than words can say, Vaani. Please choose carefully…
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center gap-4 mt-2">
+            <button id="btnMemoryYes" type="button" class="primary-btn px-10 py-4 rounded-full text-base sm:text-lg font-semibold inline-flex items-center gap-2 cursor-pointer transition-transform duration-300">
+              <span>Yes, Always</span><span>💖</span>
+            </button>
+            <button id="btnMemoryNo" type="button" class="secondary-btn px-9 py-4 rounded-full text-base font-medium inline-flex items-center gap-2 cursor-pointer">
+              <span>No</span><span>🥺</span>
+            </button>
+          </div>
+
+          <!-- Dynamic Emoji & Message Feedback Box -->
+          <div id="questionFeedback" class="hidden mt-8 pt-6 border-t border-white/10">
+            <div id="questionEmoji" class="text-6xl sm:text-7xl mb-3 transition-transform duration-300 inline-block"></div>
+            <p id="questionMessage" class="font-serif-elegant text-2xl sm:text-3xl accent-text font-semibold"></p>
+            <p id="questionSub" class="text-sm sm:text-base muted-text mt-2"></p>
+            <p id="tearLevelText" class="text-xs uppercase tracking-[0.22em] text-sky-300 mt-3 hidden"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         7. FOREVER & ALWAYS — UPCOMING YEARS PROMISE
+         ============================================ -->
+    <section id="promise" class="py-16 sm:py-24 px-5 sm:px-8">
+      <div class="reveal max-w-3xl mx-auto">
+        <div id="promiseCard" class="glass-card rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden">
+          <p class="uppercase tracking-[0.28em] text-[11px] accent-text mb-3">Forever &amp; Always</p>
+          <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-semibold glow-text mb-4">
+            Upcoming Years Promise
+          </h2>
+          <div class="flex items-center justify-center gap-3 max-w-[180px] mx-auto mb-6">
+            <div class="sparkle-line flex-1"></div>
+            <span class="accent-text text-sm">∞</span>
+            <div class="sparkle-line flex-1"></div>
+          </div>
+          <p class="font-serif-elegant text-xl sm:text-2xl leading-relaxed text-[var(--text-main)]/95 max-w-2xl mx-auto mb-8">
+            Vaani, seasons will change and calendars will turn—from 2027 to 2028 and all the years waiting beyond. My heartfelt promise is to hold your hand through every sunrise, every storm, and every chapter of our love story.
+          </p>
+
+          <button id="sealPromiseBtn" type="button" class="primary-btn px-8 py-4 rounded-full text-sm sm:text-base font-medium inline-flex items-center gap-2 cursor-pointer">
+            <span id="sealPromiseLabel">Seal Our Promise for the Coming Years</span>
+            <span>💛</span>
+          </button>
+
+          <p id="promiseToast" class="font-serif-elegant italic text-xl sm:text-2xl accent-text mt-6 min-h-[2rem] opacity-0 transition-opacity duration-500"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         8. 2027 WISH LANTERNS (Decorated Oval Cards)
+         ============================================ -->
+    <section id="wishes" class="py-16 sm:py-24 px-5 sm:px-8">
+      <div class="max-w-5xl mx-auto">
+        <div class="reveal text-center mb-12">
+          <p class="uppercase tracking-[0.25em] text-[11px] accent-text mb-2">Blessing Jar</p>
+          <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-semibold glow-text">2027 Wish Lanterns</h2>
+          <p class="font-serif-elegant text-lg sm:text-xl muted-text max-w-xl mx-auto mt-3">
+            Tap any glowing oval lantern below to reveal a heartfelt love wish for Vaani &amp; Krish, or release a sky lantern into the night.
+          </p>
+        </div>
+
+        <!-- 6 Interactive Decorated Oval Wish Cards -->
+        <div id="wishCardsGrid" class="reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Release a Sky Lantern Action -->
+        <div class="reveal text-center">
+          <button id="releaseLanternBtn" type="button" class="primary-btn px-7 sm:px-8 py-3.5 rounded-full font-medium text-sm sm:text-base inline-flex items-center gap-2 cursor-pointer">
+            <span>Release a Sky Lantern</span>
+            <span>🏮</span>
+          </button>
+          <p id="lanternToast" class="font-serif-elegant italic text-lg accent-text mt-4 min-h-[1.75rem] transition-opacity duration-500 opacity-0"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         9. NEW YEAR 2027 RESOLUTIONS (Glass Jar of Paper Chits)
+         ============================================ -->
+    <section id="resolutions" class="py-16 sm:py-24 px-5 sm:px-8">
+      <div class="max-w-4xl mx-auto">
+        <div class="reveal text-center mb-10">
+          <p class="uppercase tracking-[0.25em] text-[11px] accent-text mb-2">Stepping Forward</p>
+          <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-semibold glow-text">
+            Jar of 2027 Resolutions
+          </h2>
+          <p class="font-serif-elegant text-lg sm:text-xl muted-text max-w-xl mx-auto mt-3">
+            Tap the glass jar to pick one folded paper chit at a time and reveal our resolutions for 2027!
+          </p>
+        </div>
+
+        <!-- Interactive Glass Jar & Pulled Chit Area -->
+        <div class="reveal glass-card rounded-3xl p-6 sm:p-10 mb-8 flex flex-col items-center text-center">
+          <button id="pickChitJarBtn" type="button" class="chit-jar-btn relative cursor-pointer focus:outline-none" aria-label="Pull the rope to pick a resolution chit from the jar">
+            <svg width="200" height="226" viewBox="0 0 200 226" fill="none" class="drop-shadow-2xl">
+              <defs>
+                <linearGradient id="jarGlassGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="rgba(255,255,255,0.28)" />
+                  <stop offset="28%" stop-color="rgba(220,242,255,0.12)" />
+                  <stop offset="75%" stop-color="rgba(200,232,255,0.16)" />
+                  <stop offset="100%" stop-color="rgba(255,245,215,0.28)" />
+                </linearGradient>
+                <linearGradient id="jarLidGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#fff0b8" />
+                  <stop offset="45%" stop-color="#d9a441" />
+                  <stop offset="100%" stop-color="#8c5c16" />
+                </linearGradient>
+                <linearGradient id="ropeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f3d29b" />
+                  <stop offset="50%" stop-color="#c48a47" />
+                  <stop offset="100%" stop-color="#7d4f20" />
+                </linearGradient>
+              </defs>
+
+              <!-- Jar Lid -->
+              <rect x="54" y="14" width="92" height="22" rx="7" fill="url(#jarLidGrad)" stroke="#fff3c4" stroke-width="1.5" />
+              <path d="M62 36 H138 V50 H62 Z" fill="#9c6a22" opacity="0.9" />
+
+              <!-- Glass Body -->
+              <path d="M60 50 Q32 66 32 100 V184 Q32 212 62 212 H138 Q168 212 168 184 V100 Q168 66 140 50 Z"
+                    fill="url(#jarGlassGrad)" stroke="rgba(255, 245, 220, 0.65)" stroke-width="2.5" />
+              <!-- Soft inner shimmer -->
+              <ellipse cx="100" cy="202" rx="52" ry="8" fill="rgba(255, 232, 180, 0.16)" />
+              <!-- Glass Highlight -->
+              <path d="M50 86 Q45 134 50 180" stroke="rgba(255,255,255,0.48)" stroke-width="4.5" stroke-linecap="round" />
+              <path d="M150 96 Q154 134 150 172" stroke="rgba(255,248,220,0.22)" stroke-width="2.5" stroke-linecap="round" />
+
+              <!-- Folded Paper Chits inside -->
+              <g id="jarChitsSvg">
+                <rect x="54" y="156" width="40" height="24" rx="3" transform="rotate(-14 54 156)" fill="#fef3c7" stroke="#e5c168" />
+                <rect x="92" y="164" width="42" height="24" rx="3" transform="rotate(11 92 164)" fill="#fce7f3" stroke="#f4b6c2" />
+                <rect x="66" y="134" width="44" height="24" rx="3" transform="rotate(6 66 134)" fill="#dcfce7" stroke="#86efac" />
+                <rect x="102" y="136" width="38" height="24" rx="3" transform="rotate(-18 102 136)" fill="#e0f2fe" stroke="#7dd3fc" />
+                <rect x="56" y="112" width="40" height="24" rx="3" transform="rotate(16 56 112)" fill="#fde68a" stroke="#f59e0b" />
+                <rect x="98" y="110" width="42" height="24" rx="3" transform="rotate(-8 98 110)" fill="#fae8ff" stroke="#d8b4fe" />
+              </g>
+
+              <!-- Decorative Twine Rope Tied Around Neck + Pullable Bow -->
+              <g class="rope-pull" id="jarRopeGroup">
+                <!-- Rope wrapping around neck -->
+                <path d="M56 44 Q100 54 144 44" stroke="url(#ropeGrad)" stroke-width="5.5" stroke-linecap="round" />
+                <path d="M57 50 Q100 60 143 50" stroke="#e6c082" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="6 4" />
+                <!-- Bow loops -->
+                <path d="M100 52 C82 36, 68 48, 86 60 Z" fill="none" stroke="url(#ropeGrad)" stroke-width="4" stroke-linejoin="round" />
+                <path d="M100 52 C118 36, 132 48, 114 60 Z" fill="none" stroke="url(#ropeGrad)" stroke-width="4" stroke-linejoin="round" />
+                <!-- Center knot -->
+                <circle cx="100" cy="52" r="5" fill="#d9a441" stroke="#6e4214" stroke-width="1.5" />
+                <!-- Hanging pull cord with little golden tassel -->
+                <path d="M100 57 Q98 78 104 92" stroke="url(#ropeGrad)" stroke-width="3" stroke-linecap="round" />
+                <circle cx="104" cy="95" r="4.5" fill="#fde68a" stroke="#9c6a22" stroke-width="1.2" />
+                <!-- Subtle pull-tag -->
+                <rect x="112" y="84" width="52" height="20" rx="5" fill="#fef3c7" stroke="#c9922c" stroke-width="1.2" />
+                <text x="138" y="97" text-anchor="middle" font-size="8.5" font-weight="600" fill="#6b3e12" font-family="Poppins, sans-serif">PULL ME</text>
+              </g>
+            </svg>
+          </button>
+
+          <p id="jarCountLabel" class="text-xs uppercase tracking-[0.22em] accent-text mt-2 mb-5">
+            6 chits remaining in the jar
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="pickChitBtn" type="button" class="primary-btn px-7 py-3 rounded-full text-sm font-medium cursor-pointer">
+              Pull Rope &amp; Pick a Chit 🎀
+            </button>
+            <button id="resetJarBtn" type="button" class="secondary-btn px-5 py-3 rounded-full text-xs sm:text-sm font-medium cursor-pointer">
+              Refill Jar ↻
+            </button>
+          </div>
+
+          <!-- Active Newly Pulled Chit -->
+          <div id="activeChitDisplay" class="hidden mt-7 max-w-md w-full rounded-2xl p-5 bg-[#fef8e7] text-[#3d2410] border-2 border-[#d4a34a] shadow-2xl revealed-chit-pop">
+            <p class="text-[10px] uppercase tracking-[0.24em] text-amber-800/80 mb-1">✦ Pulled From The Jar ✦</p>
+            <p id="activeChitText" class="font-serif-elegant text-2xl font-bold leading-snug"></p>
+          </div>
+        </div>
+
+        <!-- Opened / Collected Chits Board -->
+        <div id="resolutionsGrid" class="reveal grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8">
+          <!-- Populated dynamically as chits are picked -->
+        </div>
+
+        <!-- Add Custom Resolution directly into the Jar -->
+        <form id="resolutionForm" class="reveal flex flex-col sm:flex-row gap-3 max-w-xl mx-auto">
+          <input
+            id="resInput"
+            type="text"
+            required
+            maxlength="90"
+            placeholder="✦ Write a resolution chit to drop into the jar..."
+            class="oval-input-box flex-1 px-6 py-3.5 text-sm text-[var(--text-main)] placeholder:text-white/55 focus:outline-none focus:border-[var(--accent)] transition backdrop-blur-md"
+          />
+          <button type="submit" class="primary-btn px-7 py-3.5 rounded-full text-sm font-medium whitespace-nowrap cursor-pointer">
+            + Drop in Jar
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============================================
+         10. A NOTE OF GRATITUDE & WISHES WALL (AT LAST)
+         ============================================ -->
+    <section id="gratitude" class="py-16 sm:py-24 px-5 sm:px-8">
+      <div class="reveal max-w-3xl mx-auto">
+        <div class="glass-card rounded-3xl p-7 sm:p-12 md:p-14 relative overflow-hidden">
+          <!-- Decorative subtle corner flourishes -->
+          <svg class="absolute top-4 left-4 w-8 h-8 accent-text opacity-40" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M2 22V6a4 4 0 0 1 4-4h16" />
+            <circle cx="8" cy="8" r="1.5" fill="currentColor" />
+          </svg>
+          <svg class="absolute bottom-4 right-4 w-8 h-8 accent-text opacity-40 rotate-180" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M2 22V6a4 4 0 0 1 4-4h16" />
+            <circle cx="8" cy="8" r="1.5" fill="currentColor" />
+          </svg>
+
+          <div class="text-center mb-8">
+            <p class="uppercase tracking-[0.25em] text-[11px] accent-text mb-2">From the Heart</p>
+            <h2 class="font-display text-3xl sm:text-4xl font-semibold glow-text">A Note of Gratitude</h2>
+            <div class="flex items-center justify-center gap-3 max-w-[180px] mx-auto mt-4">
+              <div class="sparkle-line flex-1"></div>
+              <span class="accent-text text-xs">❀</span>
+              <div class="sparkle-line flex-1"></div>
+            </div>
+          </div>
+
+          <div class="font-serif-elegant text-xl sm:text-2xl leading-relaxed space-y-5 text-[var(--text-main)]/95">
+            <p class="italic accent-text text-2xl sm:text-[1.7rem]">My Dearest Vaani,</p>
+            <p>
+              As we step into 2027, I wanted to pause and tell you how truly lucky I am to have you by my side—my safe place, my favorite smile, and my greatest blessing throughout the past year.
+            </p>
+            <p>
+              You have a rare magic of turning ordinary days into unforgettable memories—always loving with patience, laughing with your whole heart, and making every moment feel like home.
+            </p>
+            <p>
+              In 2027 and every year that follows, I wish for us endless adventures, quiet hand-in-hand walks, deep conversations, and a love that only grows stronger with time.
+            </p>
+            <div class="pt-4 text-right">
+              <p class="text-lg sm:text-xl muted-text italic">With all my love, today &amp; always,</p>
+              <p class="font-display text-xl sm:text-2xl accent-text mt-1">Forever Yours, Krish ✨</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="wall" class="py-12 sm:py-20 px-5 sm:px-8">
+      <div class="max-w-5xl mx-auto">
+        <div class="reveal text-center mb-10">
+          <p class="uppercase tracking-[0.25em] text-[11px] accent-text mb-2">Wishes Wall</p>
+          <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-semibold glow-text">Leave a Love Note</h2>
+          <p class="font-serif-elegant text-lg sm:text-xl muted-text max-w-xl mx-auto mt-3">
+            Pin a sweet New Year message for Vaani &amp; Krish—it stays glowing right on this page.
+          </p>
+        </div>
+
+        <!-- Add Wish Form -->
+        <form id="wishForm" class="reveal glass-card rounded-3xl p-5 sm:p-7 max-w-2xl mx-auto mb-10 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input
+              id="wishAuthor"
+              type="text"
+              maxlength="40"
+              placeholder="Your name (optional)"
+              class="oval-input-box sm:col-span-1 w-full px-4 py-3 text-sm text-[var(--text-main)] placeholder:text-white/45 focus:outline-none focus:border-[var(--accent)] transition"
+            />
+            <input
+              id="wishMessage"
+              type="text"
+              required
+              maxlength="160"
+              placeholder="Write a sweet New Year 2027 love note for Vaani &amp; Krish..."
+              class="oval-input-box sm:col-span-2 w-full px-5 py-3 text-sm text-[var(--text-main)] placeholder:text-white/45 focus:outline-none focus:border-[var(--accent)] transition"
+            />
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span id="wishFormStatus" class="text-xs muted-text">Saved locally on this device ✨</span>
+            <button type="submit" class="primary-btn px-6 py-2.5 rounded-full text-sm font-medium cursor-pointer">
+              Pin Wish 📌
+            </button>
+          </div>
+        </form>
+
+        <!-- Pinned Notes Grid -->
+        <div id="wishesWallGrid" class="reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          <!-- Populated dynamically via localStorage -->
+        </div>
+      </div>
+    </section>
+
+    <footer class="py-12 px-5 sm:px-8 text-center border-t border-white/10 mt-8">
+      <div class="flex items-center justify-center gap-3 max-w-xs mx-auto mb-5">
+        <div class="sparkle-line flex-1"></div>
+  <!-- Blessing Modal: Royal Ancient King's Scroll (for Wish Lantern Cards) -->
+  <div id="blessingModal" class="fixed inset-0 z-50 hidden items-center justify-center p-5 royal-scroll-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="royal-scroll-wrap max-w-md w-full relative">
+      <!-- Top Wooden Roller with Gold End Caps -->
+      <div class="scroll-roller">
+        <span class="scroll-cap"></span>
+        <span class="scroll-cap"></span>
+      </div>
+
+      <!-- Parchment Body -->
+      <div class="scroll-parchment px-7 sm:px-9 py-8 text-center relative">
+        <button id="closeModalBtn" type="button" aria-label="Close scroll" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#3d2410]/15 hover:bg-[#3d2410]/25 flex items-center justify-center text-sm text-[#3d2410] transition cursor-pointer">
+          ✕
+        </button>
+        <p class="uppercase tracking-[0.28em] text-[10px] text-[#7c4d1a] font-semibold mb-2">✦ Royal Decree of Blessings ✦</p>
+        <div id="modalIcon" class="text-4xl mb-2">✨</div>
+        <h3 id="modalTitle" class="font-display text-2xl sm:text-3xl text-[#4a260a] font-bold mb-3"></h3>
+        <div class="flex items-center justify-center gap-2 max-w-[140px] mx-auto mb-5">
+          <div class="h-px flex-1 bg-[#8c5a20]/60"></div>
+          <span class="text-[#8c5a20] text-xs">❧</span>
+          <div class="h-px flex-1 bg-[#8c5a20]/60"></div>
+        </div>
+        <p id="modalQuote" class="font-serif-elegant text-xl sm:text-2xl italic leading-relaxed text-[#3d2410] mb-6"></p>
+
+        <!-- Wax Seal & Action -->
+        <div class="flex flex-col items-center gap-3">
+          <div class="wax-seal flex items-center justify-center text-amber-200 text-lg font-display font-bold select-none" title="Royal Seal">
+            V♥K
+          </div>
+          <button id="modalActionBtn" type="button" class="mt-1 px-6 py-2.5 rounded-full bg-[#5c3214] hover:bg-[#3d200b] text-[#fde6a8] text-sm font-medium shadow-md transition cursor-pointer">
+            Seal &amp; Send This Wish 🏮
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Wooden Roller with Gold End Caps -->
+      <div class="scroll-roller">
+        <span class="scroll-cap"></span>
+        <span class="scroll-cap"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Photo Memory Modal -->
+  <div id="addPhotoModal" class="fixed inset-0 z-50 hidden items-center justify-center p-5 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="addPhotoTitle">
+    <div class="modal-pop glass-card rounded-3xl max-w-md w-full p-6 sm:p-8 relative">
+      <button id="closeAddPhotoBtn" type="button" aria-label="Close modal" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm text-[var(--text-main)] transition cursor-pointer">✕</button>
+      <h3 id="addPhotoTitle" class="font-display text-2xl glow-text font-semibold mb-1">Add a 2026 Photo Memory</h3>
+      <p class="text-xs muted-text mb-5">Upload a photo from your device and pin it to our Polaroid wall.</p>
+
+      <form id="addPhotoForm" class="space-y-4">
+        <div>
+          <label class="block text-xs uppercase tracking-wider accent-text mb-1.5" for="photoFileInput">Choose Photo</label>
+          <input id="photoFileInput" type="file" accept="image/*" class="w-full text-xs text-[var(--text-main)] file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-medium file:bg-amber-200/90 file:text-slate-900 hover:file:bg-amber-100 cursor-pointer" />
+          <div id="photoPreviewWrap" class="hidden mt-3 rounded-xl overflow-hidden border border-white/15 bg-black/20 h-36 flex items-center justify-center">
+            <img id="photoPreviewImg" src="" alt="Preview" class="w-full h-full object-cover" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs uppercase tracking-wider accent-text mb-1.5" for="photoMonthInput">Month / Date (2026)</label>
+          <input id="photoMonthInput" type="text" required maxlength="28" placeholder="e.g., Sep 2026 • Teachers' Day" class="w-full rounded-xl bg-white/10 border border-white/15 px-4 py-2.5 text-sm text-[var(--text-main)] placeholder:text-white/45 focus:outline-none focus:border-[var(--accent)]" />
+        </div>
+
+        <div>
+          <label class="block text-xs uppercase tracking-wider accent-text mb-1.5" for="photoCaptionInput">Caption</label>
+          <input id="photoCaptionInput" type="text" required maxlength="60" placeholder="A sweet short title..." class="w-full rounded-xl bg-white/10 border border-white/15 px-4 py-2.5 text-sm text-[var(--text-main)] placeholder:text-white/45 focus:outline-none focus:border-[var(--accent)]" />
+        </div>
+
+        <div>
+          <label class="block text-xs uppercase tracking-wider accent-text mb-1.5" for="photoNoteInput">Memory Note (Optional)</label>
+          <textarea id="photoNoteInput" rows="2" maxlength="200" placeholder="Write a warm note for this Polaroid..." class="w-full rounded-xl bg-white/10 border border-white/15 px-4 py-2.5 text-sm text-[var(--text-main)] placeholder:text-white/45 focus:outline-none focus:border-[var(--accent)] resize-none"></textarea>
+        </div>
+
+        <button type="submit" class="primary-btn w-full py-3 rounded-full text-sm font-medium cursor-pointer">
+          Pin to Memory Wall 📌
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Polaroid Lightbox Modal -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center p-5 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="lightboxCaption">
+    <div class="modal-pop glass-card rounded-3xl max-w-lg w-full p-5 sm:p-7 relative">
+      <button id="closeLightboxBtn" type="button" aria-label="Close photo" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 flex items-center justify-center text-sm text-white transition cursor-pointer">✕</button>
+      <div id="lightboxMedia" class="w-full h-64 sm:h-72 rounded-2xl overflow-hidden bg-black/25 mb-5 flex items-center justify-center"></div>
+      <p id="lightboxDate" class="text-xs uppercase tracking-[0.22em] accent-text mb-1"></p>
+      <h3 id="lightboxCaption" class="font-display text-2xl sm:text-3xl glow-text font-semibold mb-2"></h3>
+      <p id="lightboxNote" class="font-serif-elegant text-xl leading-relaxed text-[var(--text-main)]/95"></p>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ============================================
+         1. THEME SWITCHER
+         ============================================ */
+      const htmlEl = document.documentElement;
+      const themeButtons = document.querySelectorAll('[data-theme-btn]');
+
+      function getFireworkPalette() {
+        const raw = getComputedStyle(htmlEl).getPropertyValue('--firework-colors').trim();
+        return raw ? raw.split(',').map(c => c.trim()) : ['#ffd97d', '#f5c86b', '#ffffff'];
+      }
+
+      function setTheme(themeName) {
+        htmlEl.setAttribute('data-theme', themeName);
+        themeButtons.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.themeBtn === themeName);
+        });
+        try {
+          localStorage.setItem('dm2027_theme', themeName);
+        } catch (e) { /* ignore storage errors */ }
+      }
+
+      themeButtons.forEach(btn => {
+        btn.addEventListener('click', () => setTheme(btn.dataset.themeBtn));
+      });
+
+      try {
+        const savedTheme = localStorage.getItem('dm2027_theme');
+        if (savedTheme && ['midnight-gold', 'rose-quartz', 'royal-peacock'].includes(savedTheme)) {
+          setTheme(savedTheme);
+        }
+      } catch (e) { /* ignore */ }
+
+      /* ============================================
+         2. AMBIENT CANVAS: STARS, BOKEH/PETALS & FIREWORKS
+         ============================================ */
+      const canvas = document.getElementById('fxCanvas');
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+
+      const stars = [];
+      const ambientParticles = [];
+      const fireworks = [];
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initBackground();
+      }
+
+      function initBackground() {
+        stars.length = 0;
+        ambientParticles.length = 0;
+
+        const starCount = Math.min(Math.floor((width * height) / 14000), 110);
+        for (let i = 0; i < starCount; i++) {
+          stars.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 1.6 + 0.4,
+            alpha: Math.random() * 0.7 + 0.25,
+            speed: Math.random() * 0.015 + 0.005,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        const particleCount = Math.min(Math.floor(width / 42), 28);
+        for (let i = 0; i < particleCount; i++) {
+          ambientParticles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 4 + 2,
+            vx: (Math.random() - 0.5) * 0.35,
+            vy: Math.random() * 0.3 + 0.12,
+            alpha: Math.random() * 0.35 + 0.12,
+            angle: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 0.02
+          });
+        }
+      }
+
+      function createFireworkBurst(x, y, count = 46, power = 1) {
+        const palette = getFireworkPalette();
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+          const speed = (Math.random() * 3.8 + 1.4) * power;
+          const color = palette[Math.floor(Math.random() * palette.length)];
+          fireworks.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: Math.random() * 0.016 + 0.011,
+            r: Math.random() * 2.4 + 1.1,
+            color,
+            gravity: 0.045
+          });
+        }
+      }
+
+      function launchFireworksShow(bursts = 5) {
+        for (let i = 0; i < bursts; i++) {
+          setTimeout(() => {
+            const x = width * (0.18 + Math.random() * 0.64);
+            const y = height * (0.14 + Math.random() * 0.38);
+            createFireworkBurst(x, y, 52, 1.15);
+          }, i * 300);
+        }
+      }
+
+      let time = 0;
+      function animateCanvas() {
+        ctx.clearRect(0, 0, width, height);
+        time += 1;
+
+        const isRose = htmlEl.getAttribute('data-theme') === 'rose-quartz';
+
+        // 1. Twinkling Stars
+        for (const s of stars) {
+          const twinkle = 0.5 + 0.5 * Math.sin(time * s.speed + s.phase);
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 248, 230, ${s.alpha * twinkle})`;
+          ctx.fill();
+        }
+
+        // 2. Drifting Bokeh or Falling Petals
+        for (const p of ambientParticles) {
+          if (isRose) {
+            p.x += p.vx + Math.sin(time * 0.015 + p.angle) * 0.25;
+            p.y += p.vy * 1.45;
+            p.angle += p.spin;
+            if (p.y > height + 16) {
+              p.y = -12;
+              p.x = Math.random() * width;
+            }
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.angle);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.r * 1.35, p.r * 0.7, 0, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(248, 182, 198, ${p.alpha})`;
+            ctx.fill();
+            ctx.restore();
+          } else {
+            p.x += p.vx;
+            p.y -= p.vy * 0.8;
+            if (p.y < -16) {
+              p.y = height + 12;
+              p.x = Math.random() * width;
+            }
+            if (p.x < -16) p.x = width + 12;
+            if (p.x > width + 16) p.x = -12;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = htmlEl.getAttribute('data-theme') === 'royal-peacock'
+              ? `rgba(229, 193, 104, ${p.alpha})`
+              : `rgba(245, 200, 107, ${p.alpha})`;
+            ctx.fill();
+          }
+        }
+
+        // 3. Fireworks Particles
+        for (let i = fireworks.length - 1; i >= 0; i--) {
+          const f = fireworks[i];
+          f.x += f.vx;
+          f.y += f.vy;
+          f.vy += f.gravity;
+          f.vx *= 0.985;
+          f.alpha -= f.decay;
+
+          if (f.alpha <= 0) {
+            fireworks.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = f.alpha;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = f.color;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = f.color;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(animateCanvas);
+      }
+
+      // Click/tap anywhere (outside buttons/inputs) for subtle fireworks
+      document.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button, a, input, textarea, form')) return;
+        createFireworkBurst(e.clientX, e.clientY, 34, 0.92);
+      });
+
+      document.getElementById('launchFireworksBtn').addEventListener('click', () => {
+        launchFireworksShow(6);
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        animateCanvas();
+        // Gentle celebratory welcome burst
+        setTimeout(() => launchFireworksShow(2), 500);
+      });
+
+      /* ============================================
+         3. LIVE COUNTDOWN TO JANUARY 1, 2027
+         ============================================ */
+      const targetDate = new Date('2027-01-01T00:00:00').getTime();
+      const cdDays = document.getElementById('cd-days');
+      const cdHours = document.getElementById('cd-hours');
+      const cdMins = document.getElementById('cd-mins');
+      const cdSecs = document.getElementById('cd-secs');
+      const countdownGrid = document.getElementById('countdownGrid');
+      const countdownLabel = document.getElementById('countdownLabel');
+      const welcome2027Banner = document.getElementById('welcome2027Banner');
+      let hasCelebratedArrival = false;
+
+      function pad(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function updateCountdown() {
+        const now = Date.now();
+        const diff = targetDate - now;
+
+        if (diff <= 0) {
+          countdownGrid.classList.add('hidden');
+          countdownLabel.classList.add('hidden');
+          welcome2027Banner.classList.remove('hidden');
+          if (!hasCelebratedArrival) {
+            hasCelebratedArrival = true;
+            launchFireworksShow(8);
+          }
+          return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        cdDays.textContent = pad(days);
+        cdHours.textContent = pad(hours);
+        cdMins.textContent = pad(mins);
+        cdSecs.textContent = pad(secs);
+      }
+
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      /* ============================================
+         4. WISH LANTERNS & SKY LANTERN ANIMATION
+         ============================================ */
+      const blessings = [
+        {
+          icon: '❤️',
+          title: 'Endless Love',
+          short: 'A bond that grows deeper daily',
+          quote: 'May our love in 2027 be softer than morning light, stronger than every storm, and sweeter with every passing season, Vaani.'
+        },
+        {
+          icon: '✨',
+          title: 'Together Forever',
+          short: 'Hand in hand through every chapter',
+          quote: 'Every year with you is my favorite chapter. Here is to waking up grateful for each other every single day of 2027.'
+        },
+        {
+          icon: '🕊️',
+          title: 'Peace & Warmth',
+          short: 'Calm evenings & cozy talks',
+          quote: 'In the midst of a busy world, may we always find home in each other\'s arms, sharing quiet peace and unhurried smiles.'
+        },
+        {
+          icon: '🌟',
+          title: 'Shared Dreams',
+          short: 'Building our future side by side',
+          quote: 'May every dream we whisper to each other blossom gracefully in 2027—every milestone is twice as sweet because it\'s ours.'
+        },
+        {
+          icon: '📸',
+          title: 'Sweet Memories',
+          short: 'Moments worth treasuring forever',
+          quote: 'Here is to spontaneous drives, late-night laughter, cozy coffee dates, and unforgettable stories that only Vaani & Krish share.'
+        },
+        {
+          icon: '🧭',
+          title: 'Love Adventures',
+          short: 'New horizons together',
+          quote: 'Wherever 2027 takes us, my favorite destination will always be right next to you, holding your hand along the way.'
+        }
+      ];
+
+      const wishCardsGrid = document.getElementById('wishCardsGrid');
+      const modal = document.getElementById('blessingModal');
+      const modalIcon = document.getElementById('modalIcon');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalQuote = document.getElementById('modalQuote');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const modalActionBtn = document.getElementById('modalActionBtn');
+      const lanternLayer = document.getElementById('lanternLayer');
+      const lanternToast = document.getElementById('lanternToast');
+
+      const skyLanternWishes = [
+        'May love & laughter light our path in 2027, Vaani & Krish.',
+        'Sending warmth, love & forever blessings skyward.',
+        'Wishing us a magical and romantic New Year 2027!',
+        'Thank you for being my favorite person every single day, Vaani.'
+      ];
+
+      function releaseSkyLantern(customMessage) {
+        const lantern = document.createElement('div');
+        lantern.className = 'sky-lantern-floater';
+        const leftPct = 10 + Math.random() * 76;
+        lantern.style.left = `${leftPct}%`;
+        lantern.innerHTML = `
+          <div class="flex flex-col items-center">
+            <svg width="56" height="72" viewBox="0 0 56 72" fill="none" aria-hidden="true" style="filter: drop-shadow(0 0 18px var(--lantern-glow));">
+              <defs>
+                <linearGradient id="lanGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#fff4c4" />
+                  <stop offset="55%" stop-color="#f5b855" />
+                  <stop offset="100%" stop-color="#d46b24" />
+                </linearGradient>
+              </defs>
+              <path d="M16 10 Q28 2 40 10 L48 34 Q46 56 36 62 L20 62 Q10 56 8 34 Z" fill="url(#lanGrad)" />
+              <ellipse cx="28" cy="62" rx="8" ry="2.5" fill="#7c3d12" />
+              <circle cx="28" cy="48" r="6" fill="#fffbe0" opacity="0.9" />
+            </svg>
+          </div>
+        `;
+        lanternLayer.appendChild(lantern);
+
+        if (lanternToast) {
+          lanternToast.textContent = customMessage || skyLanternWishes[Math.floor(Math.random() * skyLanternWishes.length)];
+          lanternToast.style.opacity = '1';
+          setTimeout(() => {
+            lanternToast.style.opacity = '0';
+          }, 4200);
+        }
+
+        setTimeout(() => {
+          lantern.remove();
+        }, 9500);
+      }
+
+      const releaseLanternBtn = document.getElementById('releaseLanternBtn');
+      if (releaseLanternBtn) {
+        releaseLanternBtn.addEventListener('click', () => releaseSkyLantern());
+      }
+
+      // Render 6 interactive decorated oval Wish Lantern cards & Blessing Modal
+      if (wishCardsGrid) {
+        wishCardsGrid.innerHTML = '';
+        blessings.forEach((b) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'oval-ornate-card px-7 py-6 text-center flex flex-col items-center justify-center gap-1.5 cursor-pointer';
+          card.innerHTML = `
+            <span class="text-3xl mb-0.5">${b.icon}</span>
+            <h3 class="font-display text-xl font-semibold glow-text">${b.title}</h3>
+            <p class="text-xs muted-text">${b.short}</p>
+          `;
+          card.addEventListener('click', () => {
+            modalIcon.textContent = b.icon;
+            modalTitle.textContent = b.title;
+            modalQuote.textContent = b.quote;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+          });
+          wishCardsGrid.appendChild(card);
+        });
+      }
+
+      function closeBlessingModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      if (closeModalBtn) closeModalBtn.addEventListener('click', closeBlessingModal);
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeBlessingModal();
+        });
+      }
+      if (modalActionBtn) {
+        modalActionBtn.addEventListener('click', () => {
+          closeBlessingModal();
+          releaseSkyLantern(`Sending "${modalTitle.textContent}" skyward for Vaani & Krish!`);
+          launchSkyShot();
+        });
+      }
+
+      // Virtual Diya / Sparkler Lighting button
+      const lightSparklerBtn = document.getElementById('lightSparklerBtn');
+      const sparklerBtnLabel = document.getElementById('sparklerBtnLabel');
+      const diyaHalo = document.getElementById('diyaHalo');
+      const sparklerRays = document.getElementById('sparklerRays');
+      const diyaStage = document.getElementById('diyaStage');
+      let sparklerLit = false;
+
+      if (lightSparklerBtn) {
+        lightSparklerBtn.addEventListener('click', () => {
+          sparklerLit = !sparklerLit;
+          diyaStage.classList.toggle('sparkler-active', sparklerLit);
+          sparklerRays.style.opacity = sparklerLit ? '1' : '0';
+          diyaHalo.style.opacity = sparklerLit ? '1' : '0.55';
+          diyaHalo.style.transform = sparklerLit ? 'scale(1.28)' : 'scale(1)';
+          sparklerBtnLabel.textContent = sparklerLit ? 'Sparkler Lit for 2027! ✨' : 'Light a Sparkler for 2027';
+
+          if (sparklerLit) {
+            const rect = diyaStage.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height * 0.36;
+            createFireworkBurst(cx, cy, 42, 0.9, 'willow');
+            launchGoldenAnar(1800);
+          }
+        });
+      }
+
+      // Audio Toggle (Web Audio API gentle chimes & cracker pops)
+      const audioToggleBtn = document.getElementById('audioToggleBtn');
+      const audioIcon = document.getElementById('audioIcon');
+      if (audioToggleBtn) {
+        audioToggleBtn.addEventListener('click', () => {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) audioCtx = new AudioContextClass();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          isAudioPlaying = !isAudioPlaying;
+          audioIcon.textContent = isAudioPlaying ? '🔊' : '🔇';
+          audioToggleBtn.classList.toggle('audio-playing', isAudioPlaying);
+          if (isAudioPlaying) playSoftPop(0.04);
+        });
+      }
+
+      // Realistic multi-stage firecracker bursts (with trails & flicker)
+      function createFireworkBurst(x, y, count = 58, power = 1, style = 'chrysanthemum') {
+        const palette = getFireworkPalette();
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+          const baseSpeed = style === 'willow'
+            ? (Math.random() * 3.4 + 1.6)
+            : (Math.random() * 4.8 + 1.2);
+          const speed = baseSpeed * power;
+          const color = style === 'willow'
+            ? (i % 3 === 0 ? '#fff7d6' : '#ffd166')
+            : palette[Math.floor(Math.random() * palette.length)];
+          fireworks.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: style === 'willow' ? (Math.random() * 0.008 + 0.007) : (Math.random() * 0.015 + 0.011),
+            r: style === 'willow' ? (Math.random() * 2.1 + 1.0) : (Math.random() * 2.5 + 1.1),
+            color,
+            gravity: style === 'willow' ? 0.075 : 0.055,
+            drag: style === 'willow' ? 0.968 : 0.978,
+            flicker: Math.random() > 0.45,
+            trail: []
+          });
+        }
+        // Bright flash core
+        fireworks.push({
+          x, y, vx: 0, vy: 0, alpha: 0.95, decay: 0.12, r: 22 * power,
+          color: '#fffbe6', gravity: 0, drag: 1, flicker: false, isFlash: true, trail: []
+        });
+        playSoftPop(style === 'willow' ? 0.05 : 0.04);
+      }
+
+      // Golden Anar (fountain) eruption from bottom center
+      function launchGoldenAnar(durationMs = 2600) {
+        const originX = width * 0.5;
+        const originY = height - 16;
+        const start = performance.now();
+
+        function emit() {
+          if (performance.now() - start > durationMs) return;
+          for (let i = 0; i < 8; i++) {
+            const spread = (Math.random() - 0.5) * 0.62;
+            const speed = Math.random() * 10.5 + 5.5;
+            fireworks.push({
+              x: originX + (Math.random() - 0.5) * 14,
+              y: originY,
+              vx: Math.sin(spread) * speed * 0.55,
+              vy: -Math.cos(spread) * speed,
+              alpha: 1,
+              decay: Math.random() * 0.018 + 0.014,
+              r: Math.random() * 2.4 + 1.1,
+              color: Math.random() > 0.3 ? '#ffd97d' : '#fff7d1',
+              gravity: 0.16,
+              drag: 0.985,
+              flicker: true,
+              trail: []
+            });
+          }
+          requestAnimationFrame(emit);
+        }
+        emit();
+        playSoftPop(0.055);
+      }
+
+      function launchSkyShot() {
+        const startX = width * (0.18 + Math.random() * 0.64);
+        const targetY = height * (0.14 + Math.random() * 0.28);
+        let curY = height - 10;
+        const rocketStep = () => {
+          curY -= 15;
+          fireworks.push({
+            x: startX + (Math.random() - 0.5) * 4,
+            y: curY,
+            vx: (Math.random() - 0.5) * 0.9,
+            vy: 1.6,
+            alpha: 0.95,
+            decay: 0.045,
+            r: 2.3,
+            color: '#fff3c4',
+            gravity: 0.03,
+            drag: 0.98,
+            flicker: false,
+            trail: []
+          });
+          if (curY > targetY) {
+            requestAnimationFrame(rocketStep);
+          } else {
+            createFireworkBurst(startX, targetY, 72, 1.32, Math.random() > 0.4 ? 'willow' : 'chrysanthemum');
+          }
+        };
+        rocketStep();
+      }
+
+      function launchFireworksShow(bursts = 5) {
+        for (let i = 0; i < bursts; i++) {
+          setTimeout(() => {
+            const x = width * (0.16 + Math.random() * 0.68);
+            const y = height * (0.14 + Math.random() * 0.38);
+            createFireworkBurst(x, y, 60, 1.2, i % 2 === 0 ? 'willow' : 'chrysanthemum');
+          }, i * 300);
+        }
+      }
+
+      // Phuljhari (Sparkler) cursor trail mode
+      let phuljhariMode = false;
+      document.addEventListener('pointermove', (e) => {
+        if (!phuljhariMode) return;
+        for (let i = 0; i < 4; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = Math.random() * 2.6 + 0.7;
+          fireworks.push({
+            x: e.clientX,
+            y: e.clientY,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 0.4,
+            alpha: 1,
+            decay: 0.048,
+            r: Math.random() * 2.0 + 0.8,
+            color: Math.random() > 0.3 ? '#ffe599' : '#ffffff',
+            gravity: 0.075,
+            drag: 0.96,
+            flicker: true,
+            trail: []
+          });
+        }
+      });
+
+      document.getElementById('launchFireworksBtn').addEventListener('click', () => {
+        launchFireworksShow(6);
+      });
+
+      // Patakha & Sky Show buttons
+      document.getElementById('btnSkyShot').addEventListener('click', () => launchSkyShot());
+      document.getElementById('btnGoldenAnar').addEventListener('click', () => launchGoldenAnar(2800));
+      document.getElementById('btnGrandFinale').addEventListener('click', () => {
+        launchGoldenAnar(2400);
+        launchFireworksShow(9);
+        setTimeout(() => launchSkyShot(), 400);
+        setTimeout(() => launchSkyShot(), 900);
+      });
+      const btnPhuljhari = document.getElementById('btnPhuljhari');
+      const phuljhariLabel = document.getElementById('phuljhariLabel');
+      btnPhuljhari.addEventListener('click', () => {
+        phuljhariMode = !phuljhariMode;
+        document.body.classList.toggle('phuljhari-on', phuljhariMode);
+        phuljhariLabel.textContent = phuljhariMode ? 'Phuljhari Sparkler: On ✨' : 'Phuljhari Sparkler: Off';
+        btnPhuljhari.style.borderColor = phuljhariMode ? 'var(--accent)' : '';
+      });
+
+      /* ============================================
+         7. INTERACTIVE WISHES WALL (localStorage)
+         ============================================ */
+      const STORAGE_KEY = 'vaani_krish_wishes_2027';
+      const defaultWishes = [
+        {
+          id: 'default-1',
+          author: 'Krish',
+          message: 'Happy New Year 2027, Vaani! You are my favorite hello and my hardest goodbye. I love you more every day.',
+          isDefault: true
+        },
+        {
+          id: 'default-2',
+          author: 'Vaani',
+          message: 'Here\'s to another year of us—more laughter, more hugs, and endless memories together, Krish!',
+          isDefault: true
+        },
+        {
+          id: 'default-3',
+          author: 'Always Us',
+          message: 'In a world full of temporary things, Vaani & Krish are a forever kind of love. Cheers to 2027! ✨',
+          isDefault: true
+        }
+      ];
+
+      const wishesWallGrid = document.getElementById('wishesWallGrid');
+      const wishForm = document.getElementById('wishForm');
+      const wishAuthorInput = document.getElementById('wishAuthor');
+      const wishMessageInput = document.getElementById('wishMessage');
+      const wishFormStatus = document.getElementById('wishFormStatus');
+
+      let audioCtx = null;
+      let isAudioPlaying = false;
+
+      function loadWishes() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (Array.isArray(saved) && saved.length > 0) return saved;
+        } catch (e) { /* ignore */ }
+        return [...defaultWishes];
+      }
+
+      function saveWishes(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (e) { /* ignore */ }
+      }
+
+      // Gentle crackle/pop sound for fireworks (when audio is enabled)
+      function playSoftPop(volume = 0.035) {
+        if (!isAudioPlaying || !audioCtx || audioCtx.state !== 'running') return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(160 + Math.random() * 140, now);
+          osc.frequency.exponentialRampToValueAtTime(48, now + 0.14);
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        } catch (e) { /* ignore */ }
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function renderWishes() {
+        const list = loadWishes();
+        if (!wishesWallGrid) return;
+        wishesWallGrid.innerHTML = '';
+        list.forEach((w, idx) => {
+          const note = document.createElement('div');
+          const rot = ((idx % 3) - 1) * 1.4;
+          note.className = 'wish-note rounded-2xl p-5 flex flex-col justify-between gap-3';
+          note.style.transform = `rotate(${rot.toFixed(1)}deg)`;
+          note.innerHTML = `
+            <p class="font-serif-elegant text-xl leading-relaxed text-[var(--text-main)]/95">“${escapeHtml(w.message)}”</p>
+            <p class="text-xs uppercase tracking-[0.2em] accent-text text-right">— ${escapeHtml(w.author || 'With Love')}</p>
+          `;
+          wishesWallGrid.appendChild(note);
+        });
+      }
+
+      if (wishForm) {
+        wishForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const message = wishMessageInput.value.trim();
+          if (!message) return;
+          const author = wishAuthorInput.value.trim() || 'With Love';
+          const list = loadWishes();
+
+          list.unshift({
+            id: `wish-${Date.now()}`,
+            author,
+            message,
+            isDefault: false
+          });
+          saveWishes(list);
+          renderWishes();
+
+          wishMessageInput.value = '';
+          wishAuthorInput.value = '';
+          wishFormStatus.textContent = 'Your wish is now pinned on the wall! ✨';
+          createFireworkBurst(width * 0.5, height * 0.45, 28, 0.85);
+          setTimeout(() => {
+            wishFormStatus.textContent = 'Saved locally on this device ✨';
+          }, 3200);
+        });
+      }
+
+      renderWishes();
+
+      /* ============================================
+         8. PHOTO MEMORY WALL (Polaroids + Upload + Lightbox)
+         ============================================ */
+      const PHOTO_KEY = 'vaani_krish_photos_2026';
+      const defaultPhotos = [
+        {
+          id: 'p-jan',
+          month: 'Jan 2026',
+          caption: 'Our Bright Beginning',
+          note: 'Stepping into 2026 hand in hand, grateful for every smile and promise we made.',
+          bg: 'linear-gradient(135deg,#2c3e50,#b08d57)',
+          icon: 'sunrise'
+        },
+        {
+          id: 'p-mar',
+          month: 'Mar 2026',
+          caption: 'Colours & Laughter',
+          note: 'Your laugh is still my favorite sound—turning ordinary afternoons into our happiest memories.',
+          bg: 'linear-gradient(135deg,#6b2048,#d9777f)',
+          icon: 'blossom'
+        },
+        {
+          id: 'p-may',
+          month: 'May 2026',
+          caption: 'Late-Night Talks',
+          note: 'Hours felt like minutes talking about our dreams, silly jokes, and everything in between.',
+          bg: 'linear-gradient(135deg,#0f4c5c,#d9a441)',
+          icon: 'book'
+        },
+        {
+          id: 'p-aug',
+          month: 'Aug 2026',
+          caption: 'Under the Stars',
+          note: 'Celebrating every little milestone together—everything feels twice as special with you by my side.',
+          bg: 'linear-gradient(135deg,#1e2a4a,#c99a49)',
+          icon: 'star'
+        },
+        {
+          id: 'p-oct',
+          month: 'Oct 2026',
+          caption: 'Festival of Lights',
+          note: 'Glowing diyas, warm hugs, and thanking my stars for bringing us together.',
+          bg: 'linear-gradient(135deg,#4a1f16,#e09f3e)',
+          icon: 'diya'
+        },
+        {
+          id: 'p-dec',
+          month: 'Dec 2026',
+          caption: 'Ready for 2027',
+          note: 'Looking back at a year full of love and stepping into 2027 ready for forever, Vaani & Krish!',
+          bg: 'linear-gradient(135deg,#151c3b,#7c4d8a)',
+          icon: 'spark'
+        }
+      ];
+
+      function getIllustrationSvg(icon) {
+        const map = {
+          sunrise: `<svg viewBox="0 0 240 180" class="w-full h-full"><circle cx="120" cy="112" r="36" fill="#ffe599" opacity="0.9"/><path d="M0 128 Q60 108 120 124 T240 120 L240 180 L0 180Z" fill="#1e2436" opacity="0.65"/><path d="M120 50v16M76 68l11 11M164 68l-11 11M56 112h16M168 112h16" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/></svg>`,
+          blossom: `<svg viewBox="0 0 240 180" class="w-full h-full"><g transform="translate(120,90)" fill="#fde2e8" opacity="0.9"><circle cx="0" cy="-26" r="18"/><circle cx="24" cy="-8" r="18"/><circle cx="15" cy="21" r="18"/><circle cx="-15" cy="21" r="18"/><circle cx="-24" cy="-8" r="18"/><circle cx="0" cy="0" r="13" fill="#f5c86b"/></g></svg>`,
+          book: `<svg viewBox="0 0 240 180" class="w-full h-full"><g transform="translate(65,52)" fill="none" stroke="#fff3c4" stroke-width="3" stroke-linejoin="round"><path d="M55 18 Q25 0 0 12 V72 Q25 60 55 78 Q85 60 110 72 V12 Q85 0 55 18 Z" fill="rgba(255,243,196,0.18)"/><line x1="55" y1="18" x2="55" y2="78"/></g><circle cx="120" cy="40" r="5" fill="#ffd97d"/></svg>`,
+          star: `<svg viewBox="0 0 240 180" class="w-full h-full"><path d="M120 34l14 34 37 3-28 24 8 36-31-19-31 19 8-36-28-24 37-3z" fill="#ffe599" opacity="0.92"/><circle cx="66" cy="56" r="3" fill="#fff"/><circle cx="176" cy="52" r="2.5" fill="#fff"/><circle cx="164" cy="128" r="3" fill="#fde6a8"/></svg>`,
+          diya: `<svg viewBox="0 0 240 180" class="w-full h-full"><path d="M120 42 C108 66, 106 80, 120 92 C134 80, 132 66, 120 42 Z" fill="#ffe599"/><ellipse cx="120" cy="108" rx="48" ry="11" fill="#f3c178"/><path d="M72 108 C78 140, 100 148, 120 148 C140 148, 162 140, 168 108Z" fill="#b56c24"/></svg>`,
+          spark: `<svg viewBox="0 0 240 180" class="w-full h-full"><g stroke="#fde6a8" stroke-width="3" stroke-linecap="round"><path d="M120 36v28M120 116v28M66 90h28M146 90h28M82 52l20 20M138 108l20 20M158 52l-20 20M102 108l-20 20"/></g><circle cx="120" cy="90" r="10" fill="#fff8d6"/></svg>`
+        };
+        return map[icon] || map.spark;
+      }
+
+      function loadPhotos() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(PHOTO_KEY));
+          if (Array.isArray(saved) && saved.length > 0) return saved;
+        } catch (e) { /* ignore */ }
+        return [...defaultPhotos];
+      }
+
+      function savePhotos(list) {
+        try {
+          localStorage.setItem(PHOTO_KEY, JSON.stringify(list));
+        } catch (e) { /* localStorage quota fallback */ }
+      }
+
+      const photoWallGrid = document.getElementById('photoWallGrid');
+      const lightboxModal = document.getElementById('lightboxModal');
+      const lightboxMedia = document.getElementById('lightboxMedia');
+      const lightboxDate = document.getElementById('lightboxDate');
+      const lightboxCaption = document.getElementById('lightboxCaption');
+      const lightboxNote = document.getElementById('lightboxNote');
+
+      function openLightbox(p) {
+        lightboxDate.textContent = p.month;
+        lightboxCaption.textContent = p.caption;
+        lightboxNote.textContent = p.note || 'A cherished memory from 2026.';
+        if (p.dataUrl) {
+          lightboxMedia.innerHTML = `<img src="${p.dataUrl}" alt="${escapeHtml(p.caption)}" class="w-full h-full object-cover" />`;
+        } else {
+          lightboxMedia.innerHTML = `<div class="w-full h-full flex items-center justify-center" style="background:${p.bg || 'linear-gradient(135deg,#1e2a4a,#c99a49)'}">${getIllustrationSvg(p.icon)}</div>`;
+        }
+        lightboxModal.classList.remove('hidden');
+        lightboxModal.classList.add('flex');
+      }
+
+      document.getElementById('closeLightboxBtn').addEventListener('click', () => {
+        lightboxModal.classList.add('hidden');
+        lightboxModal.classList.remove('flex');
+      });
+      lightboxModal.addEventListener('click', (e) => {
+        if (e.target === lightboxModal) {
+          lightboxModal.classList.add('hidden');
+          lightboxModal.classList.remove('flex');
+        }
+      });
+
+      function renderPhotos() {
+        const list = loadPhotos();
+        photoWallGrid.innerHTML = '';
+        list.forEach((p, idx) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          const rot = ((idx % 3) - 1) * 2.2 + (idx % 2 === 0 ? -0.6 : 0.8);
+          card.className = 'polaroid-card relative text-left cursor-pointer w-full';
+          card.style.transform = `rotate(${rot.toFixed(1)}deg)`;
+          card.innerHTML = `
+            <span class="polaroid-tape"></span>
+            <div class="w-full h-48 sm:h-52 rounded-sm overflow-hidden flex items-center justify-center mb-3" style="background:${p.bg || 'linear-gradient(135deg,#1e2a4a,#c99a49)'}">
+              ${p.dataUrl ? `<img src="${p.dataUrl}" alt="${escapeHtml(p.caption)}" class="w-full h-full object-cover" />` : getIllustrationSvg(p.icon)}
+            </div>
+            <p class="text-[11px] uppercase tracking-[0.18em] text-amber-800/80 font-medium">${escapeHtml(p.month)}</p>
+            <p class="font-serif-elegant text-xl font-bold text-stone-800 leading-tight mt-0.5">${escapeHtml(p.caption)}</p>
+          `;
+          card.addEventListener('click', () => openLightbox(p));
+          photoWallGrid.appendChild(card);
+        });
+      }
+      renderPhotos();
+
+      // Add Photo Modal logic
+      const addPhotoModal = document.getElementById('addPhotoModal');
+      const addPhotoForm = document.getElementById('addPhotoForm');
+      const photoFileInput = document.getElementById('photoFileInput');
+      const photoPreviewWrap = document.getElementById('photoPreviewWrap');
+      const photoPreviewImg = document.getElementById('photoPreviewImg');
+      let uploadedDataUrl = '';
+
+      document.getElementById('openAddPhotoBtn').addEventListener('click', () => {
+        addPhotoModal.classList.remove('hidden');
+        addPhotoModal.classList.add('flex');
+      });
+      document.getElementById('closeAddPhotoBtn').addEventListener('click', () => {
+        addPhotoModal.classList.add('hidden');
+        addPhotoModal.classList.remove('flex');
+      });
+      addPhotoModal.addEventListener('click', (e) => {
+        if (e.target === addPhotoModal) {
+          addPhotoModal.classList.add('hidden');
+          addPhotoModal.classList.remove('flex');
+        }
+      });
+
+      photoFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          uploadedDataUrl = ev.target.result;
+          photoPreviewImg.src = uploadedDataUrl;
+          photoPreviewWrap.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      addPhotoForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const month = document.getElementById('photoMonthInput').value.trim() || '2026';
+        const caption = document.getElementById('photoCaptionInput').value.trim();
+        const note = document.getElementById('photoNoteInput').value.trim();
+        if (!caption) return;
+
+        const list = loadPhotos();
+        list.unshift({
+          id: `p-${Date.now()}`,
+          month,
+          caption,
+          note: note || 'Pinned with love for Vaani & Krish!',
+          dataUrl: uploadedDataUrl || '',
+          bg: 'linear-gradient(135deg,#2d1226,#c99a49)',
+          icon: 'spark'
+        });
+        savePhotos(list);
+        renderPhotos();
+
+        uploadedDataUrl = '';
+        addPhotoForm.reset();
+        photoPreviewWrap.classList.add('hidden');
+        addPhotoModal.classList.add('hidden');
+        addPhotoModal.classList.remove('flex');
+        createFireworkBurst(width * 0.5, height * 0.4, 38, 0.95, 'willow');
+      });
+
+      /* ============================================
+         9. 2026 MEMORIES & REFLECTIONS TIMELINE
+         ============================================ */
+      const TL_KEY = 'vaani_krish_timeline_2026';
+      const defaultTimeline = [
+        { month: 'Feb 2026', title: 'Warmest Smiles', desc: 'Your kindness and affection turned even the busiest days into moments I never wanted to end.' },
+        { month: 'Jun 2026', title: 'Endless Laughter', desc: 'Every conversation, inside joke, and quiet glance made us fall in love all over again.' },
+        { month: 'Sep 2026', title: 'Growing Stronger', desc: 'Side by side through highs and lows, proving that together is truly the best place to be.' },
+        { month: 'Dec 2026', title: 'Grateful Hearts', desc: 'Closing out 2026 thankful for every heartbeat shared and excited for our 2027!' }
+      ];
+
+      function loadTimeline() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(TL_KEY));
+          if (Array.isArray(saved) && saved.length > 0) return saved;
+        } catch (e) { /* ignore */ }
+        return [...defaultTimeline];
+      }
+
+      const timelineItems = document.getElementById('timelineItems');
+      function renderTimeline() {
+        const list = loadTimeline();
+        timelineItems.innerHTML = '';
+        list.forEach((item, idx) => {
+          const isLeft = idx % 2 === 0;
+          const row = document.createElement('div');
+          row.className = `relative flex flex-col sm:flex-row items-start sm:items-center ${isLeft ? 'sm:flex-row' : 'sm:flex-row-reverse'}`;
+          row.innerHTML = `
+            <span class="timeline-dot absolute left-4 sm:left-1/2 -translate-x-1/2 top-5 sm:top-auto w-3.5 h-3.5 rounded-full z-10"></span>
+            <div class="w-full sm:w-[46%] pl-10 sm:pl-0 ${isLeft ? 'sm:pr-8 sm:text-right' : 'sm:pl-8 sm:text-left'}">
+              <div class="glass-card rounded-2xl p-5">
+                <p class="text-[11px] uppercase tracking-[0.22em] accent-text mb-1">${escapeHtml(item.month)}</p>
+                <h3 class="font-display text-xl font-semibold glow-text mb-1">${escapeHtml(item.title)}</h3>
+                <p class="font-serif-elegant text-lg muted-text leading-relaxed">${escapeHtml(item.desc)}</p>
+              </div>
+            </div>
+          `;
+          timelineItems.appendChild(row);
+        });
+      }
+      renderTimeline();
+
+      document.getElementById('timelineForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const month = document.getElementById('tlMonth').value.trim() || '2026';
+        const title = document.getElementById('tlTitle').value.trim();
+        const desc = document.getElementById('tlDesc').value.trim();
+        if (!title || !desc) return;
+        const list = loadTimeline();
+        list.push({ month, title, desc });
+        try { localStorage.setItem(TL_KEY, JSON.stringify(list)); } catch (err) { /* ignore */ }
+        renderTimeline();
+        e.target.reset();
+        createFireworkBurst(width * 0.5, height * 0.5, 28, 0.85);
+      });
+
+      /* ============================================
+         10. NEW YEAR 2027 RESOLUTIONS (Jar of Paper Chits)
+         ============================================ */
+      const RES_KEY = 'vaani_krish_resolutions_2027';
+      const defaultResolutions = [
+        { id: 'r1', text: 'Go on more spontaneous date nights', picked: false, done: false },
+        { id: 'r2', text: 'Hold hands a little tighter every day', picked: false, done: false },
+        { id: 'r3', text: 'Take more sunset walks & photos together', picked: false, done: false },
+        { id: 'r4', text: 'Always listen with patience & love', picked: false, done: false },
+        { id: 'r5', text: 'Travel somewhere new as Vaani & Krish', picked: false, done: false },
+        { id: 'r6', text: 'Never go to sleep without saying I love you', picked: false, done: false }
+      ];
+
+      function loadResolutions() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(RES_KEY));
+          if (Array.isArray(saved) && saved.length > 0) return saved;
+        } catch (e) { /* ignore */ }
+        return [...defaultResolutions];
+      }
+
+      const resolutionsGrid = document.getElementById('resolutionsGrid');
+      const pickChitJarBtn = document.getElementById('pickChitJarBtn');
+      const pickChitBtn = document.getElementById('pickChitBtn');
+      const resetJarBtn = document.getElementById('resetJarBtn');
+      const jarCountLabel = document.getElementById('jarCountLabel');
+      const jarChitsSvg = document.getElementById('jarChitsSvg');
+      const activeChitDisplay = document.getElementById('activeChitDisplay');
+      const activeChitText = document.getElementById('activeChitText');
+
+      function renderResolutions() {
+        const list = loadResolutions();
+        const remaining = list.filter(r => !r.picked);
+        const opened = list.filter(r => r.picked);
+
+        if (jarCountLabel) {
+          jarCountLabel.textContent = remaining.length === 0
+            ? 'All chits picked! Click Refill Jar to start again ✨'
+            : `${remaining.length} chit${remaining.length === 1 ? '' : 's'} remaining in the jar`;
+        }
+
+        if (jarChitsSvg) {
+          const ratio = list.length ? remaining.length / list.length : 0;
+          jarChitsSvg.style.opacity = remaining.length === 0 ? '0.12' : String(Math.max(0.35, ratio));
+        }
+
+        resolutionsGrid.innerHTML = '';
+        opened.forEach((r) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `res-card oval-ornate-card px-6 py-4 flex items-center gap-4 text-left cursor-pointer ${r.done ? 'checked' : ''}`;
+          btn.innerHTML = `
+            <span class="res-check w-7 h-7 rounded-full border border-white/30 flex items-center justify-center text-xs shrink-0">${r.done ? '✓' : ''}</span>
+            <span class="font-serif-elegant text-xl leading-snug ${r.done ? 'accent-text line-through opacity-85' : 'text-[var(--text-main)]'}">${escapeHtml(r.text)}</span>
+          `;
+          btn.addEventListener('click', (e) => {
+            r.done = !r.done;
+            try { localStorage.setItem(RES_KEY, JSON.stringify(list)); } catch (err) { /* ignore */ }
+            renderResolutions();
+            if (r.done) {
+              createFireworkBurst(e.clientX || width * 0.5, e.clientY || height * 0.5, 24, 0.72);
+            }
+          });
+          resolutionsGrid.appendChild(btn);
+        });
+      }
+
+      function pickNextChit() {
+        const list = loadResolutions();
+        const remaining = list.filter(r => !r.picked);
+
+        const jarRopeGroup = document.getElementById('jarRopeGroup');
+        if (jarRopeGroup) {
+          jarRopeGroup.classList.remove('pulled');
+          void jarRopeGroup.offsetWidth;
+          jarRopeGroup.classList.add('pulled');
+          setTimeout(() => jarRopeGroup.classList.remove('pulled'), 380);
+        }
+
+        if (pickChitJarBtn) {
+          pickChitJarBtn.classList.remove('jar-shake');
+          void pickChitJarBtn.offsetWidth;
+          pickChitJarBtn.classList.add('jar-shake');
+        }
+
+        if (remaining.length === 0) {
+          if (activeChitDisplay && activeChitText) {
+            activeChitText.textContent = 'All chits picked! Click Refill Jar to draw them again ✨';
+            activeChitDisplay.classList.remove('hidden');
+          }
+          return;
+        }
+
+        const chosen = remaining[Math.floor(Math.random() * remaining.length)];
+        chosen.picked = true;
+        try { localStorage.setItem(RES_KEY, JSON.stringify(list)); } catch (err) { /* ignore */ }
+
+        if (activeChitDisplay && activeChitText) {
+          activeChitText.textContent = chosen.text;
+          activeChitDisplay.classList.remove('hidden');
+          activeChitDisplay.classList.remove('revealed-chit-pop');
+          void activeChitDisplay.offsetWidth;
+          activeChitDisplay.classList.add('revealed-chit-pop');
+        }
+
+        createFireworkBurst(width * 0.5, height * 0.45, 28, 0.85);
+        renderResolutions();
+      }
+
+      if (pickChitJarBtn) pickChitJarBtn.addEventListener('click', pickNextChit);
+      if (pickChitBtn) pickChitBtn.addEventListener('click', pickNextChit);
+
+      if (resetJarBtn) {
+        resetJarBtn.addEventListener('click', () => {
+          const list = loadResolutions().map(r => ({ ...r, picked: false, done: false }));
+          try { localStorage.setItem(RES_KEY, JSON.stringify(list)); } catch (err) { /* ignore */ }
+          if (activeChitDisplay) activeChitDisplay.classList.add('hidden');
+          renderResolutions();
+        });
+      }
+
+      const resolutionForm = document.getElementById('resolutionForm');
+      if (resolutionForm) {
+        resolutionForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const resInput = document.getElementById('resInput');
+          const text = resInput.value.trim();
+          if (!text) return;
+          const list = loadResolutions();
+          list.push({ id: `r-${Date.now()}`, text, picked: false, done: false });
+          try { localStorage.setItem(RES_KEY, JSON.stringify(list)); } catch (err) { /* ignore */ }
+          resInput.value = '';
+          renderResolutions();
+          createFireworkBurst(width * 0.5, height * 0.5, 22, 0.72);
+        });
+      }
+
+      renderResolutions();
+
+      /* ============================================
+         11. SEAL OUR PROMISE FOR UPCOMING YEARS
+         ============================================ */
+      const sealPromiseBtn = document.getElementById('sealPromiseBtn');
+      const sealPromiseLabel = document.getElementById('sealPromiseLabel');
+      const promiseCard = document.getElementById('promiseCard');
+      const promiseToast = document.getElementById('promiseToast');
+
+      sealPromiseBtn.addEventListener('click', () => {
+        promiseCard.classList.add('promise-sealed');
+        sealPromiseLabel.textContent = 'Promise Sealed for 2027 & Beyond';
+        promiseToast.textContent = "Here's to 2027 and a lifetime of love together, Vaani & Krish!";
+        promiseToast.style.opacity = '1';
+
+        launchGoldenAnar(2500);
+        launchFireworksShow(6);
+        for (let i = 0; i < 4; i++) {
+          setTimeout(() => releaseSkyLantern("Here's to 2027 and a lifetime of love together, Vaani & Krish!"), i * 450);
+        }
+      });
+
+      /* ============================================
+         11B. INTERACTIVE "CREATE MORE MEMORIES?" LOGIC
+         ============================================ */
+      const btnMemoryYes = document.getElementById('btnMemoryYes');
+      const btnMemoryNo = document.getElementById('btnMemoryNo');
+      const questionCard = document.getElementById('questionCard');
+      const questionFeedback = document.getElementById('questionFeedback');
+      const questionEmoji = document.getElementById('questionEmoji');
+      const questionMessage = document.getElementById('questionMessage');
+      const questionSub = document.getElementById('questionSub');
+      const tearFlood = document.getElementById('tearFlood');
+      const seaCreatureLayer = document.getElementById('seaCreatureLayer');
+      const bubbleLayer = document.getElementById('bubbleLayer');
+      const tearLevelText = document.getElementById('tearLevelText');
+      let noClickCount = 0;
+
+      // Progressive living sea ecosystem: spawns more creatures as "No" is clicked more times
+      const creatureWaveMap = {
+        2: [
+          { icon: '🐠', size: '2.2rem', bottom: '22%', anim: 'swimRightAlive 10s ease-in-out infinite' },
+          { icon: '🐟', size: '1.9rem', bottom: '46%', anim: 'swimLeftAlive 13s ease-in-out infinite 1s' }
+        ],
+        3: [
+          { icon: '🪼', size: '2.4rem', bottom: '36%', left: '16%', anim: 'jellyPulse 3.6s ease-in-out infinite' },
+          { icon: '🐠', size: '2rem', bottom: '60%', anim: 'swimLeftAlive 11.5s ease-in-out infinite 0.4s' },
+          { icon: '🦀', size: '2rem', bottom: '4%', left: '14%', anim: 'crabScuttle 4.2s ease-in-out infinite' }
+        ],
+        4: [
+          { icon: '🐬', size: '3rem', bottom: '30%', anim: 'dolphinLeap 14s ease-in-out infinite 0.6s' },
+          { icon: '🐢', size: '2.5rem', bottom: '14%', anim: 'swimLeftAlive 17s ease-in-out infinite 1.5s' },
+          { icon: '🐙', size: '2.5rem', bottom: '6%', right: '16%', anim: 'jellyPulse 4.6s ease-in-out infinite 0.8s' },
+          { icon: '🪸', size: '2.2rem', bottom: '2%', left: '34%', anim: 'swayCoral 3.8s ease-in-out infinite' }
+        ],
+        5: [
+          { icon: '🐋', size: '3.6rem', bottom: '68%', anim: 'swimRightAlive 21s ease-in-out infinite 0.8s' },
+          { icon: '🪼', size: '2.2rem', bottom: '56%', right: '22%', anim: 'jellyPulse 3.4s ease-in-out infinite 0.2s' },
+          { icon: '🐟', size: '1.8rem', bottom: '78%', anim: 'swimLeftAlive 9.5s ease-in-out infinite' },
+          { icon: 'Coral'.replace('Coral', '🪸'), size: '2.2rem', bottom: '2%', right: '32%', anim: 'swayCoral 4.2s ease-in-out infinite 0.5s' }
+        ]
+      };
+
+      function spawnSeaCreaturesForLevel(level) {
+        if (!seaCreatureLayer) return;
+        const wave = creatureWaveMap[level];
+        if (!wave) return;
+        wave.forEach((c) => {
+          const el = document.createElement('div');
+          el.className = 'sea-creature';
+          el.textContent = c.icon;
+          el.style.fontSize = c.size;
+          el.style.bottom = c.bottom;
+          if (c.left) el.style.left = c.left;
+          if (c.right) el.style.right = c.right;
+          el.style.animation = c.anim;
+          seaCreatureLayer.appendChild(el);
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => el.classList.add('alive'));
+          });
+        });
+      }
+
+      function spawnBubbles(count = 14) {
+        if (!bubbleLayer) return;
+        for (let i = 0; i < count; i++) {
+          const b = document.createElement('span');
+          b.textContent = i % 3 === 0 ? '🫧' : '○';
+          b.className = 'absolute text-sky-100/75 pointer-events-none';
+          b.style.left = `${Math.random() * 96}%`;
+          b.style.bottom = `${Math.random() * 14}%`;
+          b.style.fontSize = `${0.8 + Math.random() * 1.1}rem`;
+          b.style.animation = `bubbleRise ${2.6 + Math.random() * 2.4}s ease-in forwards`;
+          bubbleLayer.appendChild(b);
+          setTimeout(() => b.remove(), 5200);
+        }
+      }
+
+      function spawnTearRain(count = 14) {
+        for (let i = 0; i < count; i++) {
+          setTimeout(() => {
+            const drop = document.createElement('span');
+            drop.className = 'falling-tear';
+            drop.textContent = i % 4 === 0 ? '😭' : '💧';
+            drop.style.left = `${Math.random() * 96}%`;
+            drop.style.fontSize = `${1.1 + Math.random() * 1.1}rem`;
+            drop.style.animationDuration = `${1.0 + Math.random() * 0.7}s`;
+            document.body.appendChild(drop);
+            setTimeout(() => drop.remove(), 1800);
+          }, i * 55);
+        }
+      }
+
+      function animateQuestionEmoji(emojiText, msg, sub, scaleBoost = 1.12) {
+        questionFeedback.classList.remove('hidden');
+        questionEmoji.textContent = emojiText;
+        questionMessage.textContent = msg;
+        questionSub.textContent = sub;
+        questionEmoji.style.transform = 'scale(0.65)';
+        setTimeout(() => {
+          questionEmoji.style.transform = `scale(${scaleBoost})`;
+          setTimeout(() => {
+            questionEmoji.style.transform = `scale(${Math.min(1 + noClickCount * 0.14, 1.85)})`;
+          }, 180);
+        }, 20);
+      }
+
+      const guiltMessages = [
+        { emoji: '😢', msg: 'Please say yes…', sub: 'Wait—did you really just click No? My eyes are already filling up…' },
+        { emoji: '😭', msg: 'You are making me cry!', sub: 'The tears are turning into a sea… even fish are swimming in here now!' },
+        { emoji: '😭🐠', msg: 'The whole website is an ocean!', sub: 'Look at the water level rising with fish & jellyfish! One "Yes" will drain it all…' },
+        { emoji: '🫧😭', msg: 'Water is up to my neck!', sub: 'Dolphins and turtles are swimming past me… please don\'t keep pressing No!' },
+        { emoji: '🌊🫧😭', msg: "I'm under the water… I can't breathe, pls say YES!", sub: 'Everything is submerged! Only your "Yes, Always" can save me right now! 🫧💔' }
+      ];
+
+      if (btnMemoryNo) {
+        btnMemoryNo.addEventListener('click', () => {
+          noClickCount += 1;
+          questionCard.classList.remove('promise-sealed');
+
+          const waterPct = noClickCount >= 5 ? 100 : Math.min(noClickCount * 20, 96);
+          if (tearFlood) tearFlood.style.height = `${waterPct}vh`;
+
+          if (tearLevelText) {
+            tearLevelText.classList.remove('hidden');
+            tearLevelText.textContent = waterPct >= 100
+              ? '⚠️ 100% SUBMERGED — I AM UNDER THE WATER, PLS SAY YES! 🫧'
+              : `Ocean Tear Level: ${waterPct}% 🌊`;
+          }
+
+          // Gently grow the Yes button so it becomes hard to ignore
+          if (btnMemoryYes) {
+            const yesScale = Math.min(1 + noClickCount * 0.08, 1.45);
+            btnMemoryYes.style.transform = `scale(${yesScale})`;
+          }
+
+          const state = guiltMessages[Math.min(noClickCount - 1, guiltMessages.length - 1)];
+          animateQuestionEmoji(state.emoji, state.msg, state.sub, Math.min(1.15 + noClickCount * 0.12, 1.9));
+          spawnSeaCreaturesForLevel(noClickCount);
+          spawnTearRain(12 + noClickCount * 4);
+          spawnBubbles(10 + noClickCount * 5);
+        });
+      }
+
+      if (btnMemoryYes) {
+        btnMemoryYes.addEventListener('click', () => {
+          const hadWater = tearFlood && parseFloat(tearFlood.style.height) > 0;
+          noClickCount = 0;
+          questionCard.classList.add('promise-sealed');
+          btnMemoryYes.style.transform = 'scale(1)';
+
+          // Helper to shower hearts and flowers once the water has drained
+          function launchHeartFlowerShower(count = 44) {
+            const items = ['❤️', '💖', '💕', '🌸', '🌹', '🌷', '🌺', '💐', '💗'];
+            for (let i = 0; i < count; i++) {
+              setTimeout(() => {
+                const el = document.createElement('span');
+                el.className = 'celebration-petal';
+                el.textContent = items[Math.floor(Math.random() * items.length)];
+                el.style.left = `${Math.random() * 96}%`;
+                el.style.fontSize = `${1.2 + Math.random() * 1.3}rem`;
+                el.style.animationDuration = `${3.2 + Math.random() * 2.6}s`;
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 6200);
+              }, i * 65);
+            }
+          }
+
+          if (hadWater) {
+            animateQuestionEmoji(
+              '🥹💧',
+              'Draining the ocean of tears…',
+              'Thank you for saying YES! Watch the water slowly empty away…',
+              1.12
+            );
+            // Smoothly and slowly drain the water down to 0vh
+            tearFlood.style.transition = 'height 2.8s cubic-bezier(0.35, 0, 0.25, 1)';
+            tearFlood.style.height = '0vh';
+            if (tearLevelText) {
+              tearLevelText.classList.remove('hidden');
+              tearLevelText.textContent = 'Draining tears back to 0%… ✨';
+            }
+
+            setTimeout(() => {
+              if (seaCreatureLayer) seaCreatureLayer.innerHTML = '';
+              if (bubbleLayer) bubbleLayer.innerHTML = '';
+              if (tearLevelText) {
+                tearLevelText.classList.add('hidden');
+                tearLevelText.textContent = '';
+              }
+              tearFlood.style.transition = 'height 0.9s cubic-bezier(0.22, 1, 0.36, 1)';
+              animateQuestionEmoji(
+                '😊❤️',
+                'Thank you! Every tear is gone!',
+                'You just saved me from the ocean and made my whole New Year brighter, Vaani!',
+                1.25
+              );
+              questionEmoji.style.transform = 'scale(1)';
+              launchHeartFlowerShower(48);
+              launchFireworksShow(6);
+              releaseSkyLantern('Thank you for saying YES to forever together, Vaani & Krish! 😊❤️');
+            }, 2850);
+          } else {
+            animateQuestionEmoji(
+              '😊❤️',
+              'Thank you! Every tear is gone!',
+              'You just made my whole New Year brighter, Vaani!',
+              1.25
+            );
+            questionEmoji.style.transform = 'scale(1)';
+            launchHeartFlowerShower(44);
+            launchFireworksShow(6);
+            releaseSkyLantern('Thank you for saying YES to forever together, Vaani & Krish! 😊❤️');
+          }
+        });
+      }
+
+      /* ============================================
+         12. SCROLL REVEAL OBSERVER
+         ============================================ */
+      const revealEls = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+
+        revealEls.forEach(el => {
+          if (!el.classList.contains('visible')) {
+            observer.observe(el);
+          }
+        });
+      } else {
+        revealEls.forEach(el => el.classList.add('visible'));
+      }
+
+      /* ============================================
+         13. CINEMATIC SCROLL-DRIVEN SEASONS OF 2027
+         ============================================ */
+      const seasonHudIcon = document.getElementById('seasonHudIcon');
+      const seasonHudText = document.getElementById('seasonHudText');
+      const birdOne = document.getElementById('birdOne');
+      const birdTwo = document.getElementById('birdTwo');
+      const balloonWalkerLeft = document.getElementById('balloonWalkerLeft');
+      const balloonWalkerRight = document.getElementById('balloonWalkerRight');
+
+      const seasonsConfig = [
+        { key: 'winter', icon: '❄️', label: 'Winter • Jan–Mar 2027', birds: ['🕊️', '🦉'], drops: ['❄️', '✨'] },
+        { key: 'spring', icon: '🌸', label: 'Spring • Apr–Jun 2027', birds: ['🦋', '🐦'], drops: ['🌸', '🌷'] },
+        { key: 'summer', icon: '☀️', label: 'Summer • Jul–Sep 2027', birds: ['🦜', '🐦'], drops: ['🍃', '🌻'] },
+        { key: 'autumn', icon: '🍁', label: 'Autumn • Oct–Dec 2027', birds: ['🦅', '🕊️'], drops: ['🍁', '🍂'] }
+      ];
+
+      let currentSeasonKey = 'winter';
+
+      function updateScrollWorld() {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+        const progress = Math.min(Math.max(scrollTop / maxScroll, 0), 1);
+
+        // Pick season in sequence as user scrolls through the page
+        const idx = Math.min(Math.floor(progress * 4), 3);
+        const s = seasonsConfig[idx];
+
+        if (s.key !== currentSeasonKey) {
+          currentSeasonKey = s.key;
+          document.body.setAttribute('data-season', s.key);
+          if (seasonHudIcon) seasonHudIcon.textContent = s.icon;
+          if (seasonHudText) seasonHudText.textContent = s.label;
+          if (birdOne) birdOne.textContent = s.birds[0];
+          if (birdTwo) birdTwo.textContent = s.birds[1];
+        }
+
+        // Lift people with balloons smoothly as you scroll down
+        if (balloonWalkerLeft) {
+          const liftL = Math.min(progress * 115, 78);
+          balloonWalkerLeft.style.opacity = progress > 0.06 ? '0.92' : '0';
+          balloonWalkerLeft.style.transform = `translateY(-${liftL}vh) rotate(${Math.sin(progress * 14) * 3}deg)`;
+        }
+        if (balloonWalkerRight) {
+          const liftR = Math.min(Math.max(progress - 0.12, 0) * 115, 72);
+          balloonWalkerRight.style.opacity = progress > 0.14 ? '0.9' : '0';
+          balloonWalkerRight.style.transform = `translateY(-${liftR}vh) rotate(${Math.cos(progress * 12) * 3}deg)`;
+        }
+      }
+
+      // Gentle falling seasonal particles (snow, cherry blossoms, leaves)
+      function spawnSeasonalDrop() {
+        const s = seasonsConfig.find(item => item.key === currentSeasonKey) || seasonsConfig[0];
+        const drop = document.createElement('span');
+        drop.className = 'season-drop';
+        drop.textContent = s.drops[Math.floor(Math.random() * s.drops.length)];
+        drop.style.left = `${Math.random() * 96}%`;
+        drop.style.animationDuration = `${7 + Math.random() * 5}s`;
+        document.body.appendChild(drop);
+        setTimeout(() => drop.remove(), 12500);
+      }
+
+      window.addEventListener('scroll', updateScrollWorld, { passive: true });
+      updateScrollWorld();
+      setInterval(spawnSeasonalDrop, 1400);
+
+      /* ============================================
+         13B. SHOW COUPLE SILHOUETTES BY SECTION
+         ============================================ */
+      const timelineSection = document.getElementById('timeline');
+      const questionSection = document.getElementById('memories-question');
+      const coupleShoulder = document.getElementById('coupleShoulderSilhouette');
+      const coupleProposal = document.getElementById('coupleProposalSilhouette');
+
+      if ('IntersectionObserver' in window) {
+        const silhouetteObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.target === timelineSection && coupleShoulder) {
+              coupleShoulder.classList.toggle('visible', entry.isIntersecting);
+            }
+            if (entry.target === questionSection && coupleProposal) {
+              coupleProposal.classList.toggle('visible', entry.isIntersecting);
+            }
+          });
+        }, { threshold: 0.22 });
+
+        if (timelineSection) silhouetteObserver.observe(timelineSection);
+        if (questionSection) silhouetteObserver.observe(questionSection);
+      }
+
+      /* ============================================
+         14. BLOOM & COLOR GRADING ENHANCEMENT
+             (All 3D modelling, PBR & extra particles removed)
+         ============================================ */
+      function applyBloomAndColorGrading() {
+        const fxCanvas = document.getElementById('fxCanvas');
+        if (!fxCanvas) return;
+
+        // Subtle CSS bloom + cinematic color grading synced to active theme
+        const syncGrade = () => {
+          const t = htmlEl.getAttribute('data-theme');
+          if (t === 'rose-quartz') {
+            fxCanvas.style.filter = 'contrast(1.09) saturate(1.22) brightness(1.06) drop-shadow(0 0 8px rgba(244, 182, 194, 0.38))';
+          } else if (t === 'royal-peacock') {
+            fxCanvas.style.filter = 'contrast(1.1) saturate(1.18) brightness(1.05) drop-shadow(0 0 8px rgba(94, 234, 212, 0.32))';
+          } else {
+            fxCanvas.style.filter = 'contrast(1.08) saturate(1.2) brightness(1.05) drop-shadow(0 0 8px rgba(245, 200, 107, 0.36))';
+          }
+        };
+
+        syncGrade();
+        document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+          btn.addEventListener('click', () => setTimeout(syncGrade, 20));
+        });
+      }
+
+      window.addEventListener('load', () => {
+        applyBloomAndColorGrading();
+      });
+    })();
+  </script>
+</body>
+</html>
